@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { missions } from '../data/content.js';
-import Photo from '../components/Photo.jsx';
 import { ArrowRight } from '../components/Arrow.jsx';
 
 /** Quatre missions en panneaux : celui qu'on survole ou qu'on sélectionne s'ouvre. */
@@ -27,11 +26,12 @@ export default function Missions() {
                 onMouseEnter={() => setOpen(i)}
                 onFocus={() => setOpen(i)}
                 style={{ flexGrow: on ? 5 : 1 }}
-                className={`relative min-h-[300px] basis-0 overflow-hidden rounded-[28px] text-left transition-[flex-grow] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] md:h-[420px] md:min-w-24 ${m.fond}`}
+                className={`relative min-h-[300px] basis-0 overflow-hidden rounded-[28px] text-left transition-[flex-grow] duration-700 ease-[cubic-bezier(.2,.8,.2,1)] md:h-[420px] md:min-w-24 ${m.fond} ${on ? '!text-white' : ''}`}
               >
-                <div className={`absolute inset-0 transition-transform duration-[900ms] ${on ? 'scale-[1.04]' : ''}`}>
-                  <Photo label={on ? m.photo : ''} tone={m.fond.includes('papier') ? 'clair' : 'sombre'} className="!bg-transparent !items-start !justify-end p-6" />
-                </div>
+                {/* Photo : voilée de la couleur du panneau quand il est fermé, assombrie en bas quand il est ouvert */}
+                <img src={m.image} alt={m.alt} loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition-transform duration-[900ms] ${m.haut ? 'object-top' : ''} ${on ? 'scale-[1.04]' : ''}`} />
+                <span aria-hidden="true" className="absolute inset-0 transition-opacity duration-700" style={{ background: `rgb(${m.teinte})`, opacity: on ? 0 : 0.9 }} />
+                <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(0deg,rgba(14,34,18,.92)_0%,rgba(14,34,18,.55)_35%,rgba(14,34,18,0)_65%)] transition-opacity duration-700" style={{ opacity: on ? 1 : 0 }} />
                 <span className={`absolute bottom-8 left-8 hidden whitespace-nowrap font-display text-lg font-bold tracking-tight transition-opacity [writing-mode:vertical-rl] rotate-180 md:block ${on ? 'opacity-0' : ''}`}>
                   {m.titre}
                 </span>

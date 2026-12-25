@@ -4,7 +4,7 @@ Plateforme web de l'OIJD (Organisation Internationale de la Jeunesse Diplomatiqu
 
 | Dossier | Contenu | État |
 |---|---|---|
-| `front/` | Site public et espaces (React + Vite + Tailwind) | Accueil codé d'après la maquette |
+| `front/` | Site public et espaces (React + Vite + Tailwind) | Page d'accueil terminée, autres pages à venir |
 | `back/` | API Java (Spring Boot) | À générer |
 
 ## Lancer le front

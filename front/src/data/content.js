@@ -39,10 +39,10 @@ export const partenaires = [
 ];
 
 export const missions = [
-  { titre: 'Former la relève diplomatique', texte: 'Renforcer les capacités des jeunes en diplomatie, leadership et relations internationales.', fond: 'bg-flamme-profonde text-white', photo: 'Photo : formation des membres' },
-  { titre: 'Promouvoir la paix et le dialogue', texte: 'Encourager la culture de la paix, la médiation et le vivre-ensemble.', fond: 'bg-foret text-white ring-1 ring-white/10', photo: 'Photo : médiation et dialogue' },
-  { titre: 'Accompagner les initiatives jeunes', texte: 'Soutenir les projets, appels et programmes portés par la jeunesse engagée.', fond: 'bg-feuille-texte text-white', photo: 'Photo : projet porté par des membres' },
-  { titre: 'Développer la coopération', texte: 'Tisser des partenariats avec les institutions, ONG et organisations internationales.', fond: 'bg-papier text-foret', photo: 'Photo : signature de partenariat' },
+  { titre: 'Former la relève diplomatique', texte: 'Renforcer les capacités des jeunes en diplomatie, leadership et relations internationales.', fond: 'bg-flamme-profonde text-white', image: '/images/actualites/mun-abidjan.jpg', teinte: '224,92,0', alt: "Membres de l'OIJD réunis lors du Model United Nations d'Abidjan" },
+  { titre: 'Promouvoir la paix et le dialogue', texte: 'Encourager la culture de la paix, la médiation et le vivre-ensemble.', fond: 'bg-foret text-white ring-1 ring-white/10', image: '/images/actualites/fabrique-diplomatie.jpg', teinte: '14,34,18', alt: "Délégation de l'OIJD à la Fabrique de la Diplomatie, à Paris" },
+  { titre: 'Accompagner les initiatives jeunes', texte: 'Soutenir les projets, appels et programmes portés par la jeunesse engagée.', fond: 'bg-feuille-texte text-white', image: '/images/actualites/seance-travail-bureau.jpg', teinte: '0,110,18', alt: "Membres de l'OIJD lors d'une séance de travail" },
+  { titre: 'Développer la coopération', texte: 'Tisser des partenariats avec les institutions, ONG et organisations internationales.', fond: 'bg-papier text-foret', image: '/images/actualites/partenariat-cdides.jpg', teinte: '243,246,239', alt: "Signature de la convention de partenariat entre l'OIJD et la CDIDES", haut: true },
 ];
 
 export const chiffres = [
@@ -75,7 +75,7 @@ export const departements = [
 ];
 
 export const etapesAdhesion = [
-  { titre: 'Déposer sa candidature', texte: "CV, lettre de motivation et pièce d'identité, sans créer de compte." },
+  { titre: 'Déposer sa candidature', texte: "CV, lettre de motivation et pièce d'identité." },
   { titre: 'Étude du dossier', texte: 'Suivi en ligne grâce au numéro de dossier reçu par e-mail.' },
   { titre: "Régler l'adhésion", texte: '15 000 FCFA en espèces, mobile money, virement ou chèque.' },
   { titre: 'Accéder à son espace', texte: 'Compte activé après le paiement, reçu envoyé par e-mail.' },

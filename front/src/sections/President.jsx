@@ -1,4 +1,15 @@
 import { chiffres } from '../data/content.js';
+import useCountUp from '../hooks/useCountUp.js';
+
+function Chiffre({ c }) {
+  const [ref, texte] = useCountUp(c.valeur);
+  return (
+    <div className="reveal flex flex-col-reverse gap-2.5 border-t border-white/15 pr-6 pt-9">
+      <dt className="text-[13.2px] text-brume">{c.libelle}</dt>
+      <dd ref={ref} aria-label={c.valeur} className={`font-cond text-[77.4px] font-extrabold leading-[.85] tabular-nums ${c.couleur}`}>{texte}</dd>
+    </div>
+  );
+}
 
 export default function President() {
   return (
@@ -6,7 +17,6 @@ export default function President() {
       <div className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-[72px] gap-y-14 px-6 pb-20 pt-20">
         <div className="reveal relative flex-[0_1_400px]">
           <img src="/images/president.jpeg" alt="Abdoul-Amid Gnelbin, Président de l'OIJD, section Côte d'Ivoire"
-            onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
             className="aspect-[842/1080] w-full rounded-t-[220px] rounded-b-[28px] bg-sous-bois object-cover" />
           <span aria-hidden="true" className="absolute -right-4 top-10 flex size-[92px] items-center justify-center rounded-full bg-flamme">
             <svg width="40" height="40" viewBox="0 0 24 24" fill="#0E2212"><path d="M9.5 6C6.5 7.2 5 9.6 5 13v5h5.5v-5.5H8c0-2 .9-3.5 2.6-4.4zM18.5 6c-3 1.2-4.5 3.6-4.5 7v5h5.5v-5.5H17c0-2 .9-3.5 2.6-4.4z" /></svg>
@@ -27,12 +37,7 @@ export default function President() {
         </div>
       </div>
       <dl className="mx-auto grid max-w-[1120px] px-6 pb-20 [grid-template-columns:repeat(auto-fit,minmax(220px,1fr))]">
-        {chiffres.map((c) => (
-          <div key={c.libelle} className="reveal flex flex-col-reverse gap-2.5 border-t border-white/15 pr-6 pt-9">
-            <dt className="text-[13.2px] text-brume">{c.libelle}</dt>
-            <dd className={`font-cond text-[77.4px] font-extrabold leading-[.85] ${c.couleur}`}>{c.valeur}</dd>
-          </div>
-        ))}
+        {chiffres.map((c) => <Chiffre key={c.libelle} c={c} />)}
       </dl>
     </section>
   );
