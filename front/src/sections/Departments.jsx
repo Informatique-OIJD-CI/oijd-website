@@ -1,0 +1,70 @@
+import { useEffect, useRef, useState } from 'react';
+import { departements } from '../data/content.js';
+import { ArrowRight } from '../components/Arrow.jsx';
+import useScrollProgress from '../hooks/useScrollProgress.js';
+import useReducedMotion from '../hooks/useReducedMotion.js';
+
+/**
+ * Départements en défilement horizontal : la section se fige et les cartes
+ * glissent de droite à gauche pendant qu'on fait défiler la page.
+ * Avec le mouvement réduit, ou sur petit écran, la rangée se fait défiler au doigt.
+ */
+export default function Departments() {
+  const section = useRef(null);
+  const track = useRef(null);
+  const reduce = useReducedMotion();
+  const [shift, setShift] = useState(0);
+  const [wide, setWide] = useState(true);
+  const pinned = !reduce && wide && shift > 0;
+  const p = useScrollProgress(section, pinned);
+
+  useEffect(() => {
+    const measure = () => {
+      setWide(window.innerWidth >= 900);
+      const t = track.current;
+      if (t) setShift(Math.max(0, t.scrollWidth - t.parentElement.clientWidth));
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+
+  const head = (
+    <div className="mx-auto flex w-full max-w-[1120px] flex-wrap items-end justify-between gap-x-12 gap-y-5 px-6">
+      <h2 id="t-dep" className="flex flex-wrap items-baseline gap-4">
+        <span className="font-cond text-[96px] font-extrabold leading-[.8] text-feuille">14</span>
+        <span className="font-display text-[clamp(24px,2.6vw,34px)] font-bold leading-none tracking-[-0.035em]">départements</span>
+      </h2>
+      <div className="flex max-w-[30em] flex-col items-start gap-4">
+        <p className="text-[14px] leading-relaxed text-ecorce">Une organisation structurée autour de départements et de responsables identifiés, pour porter chaque mission de l'OIJD avec rigueur et engagement.</p>
+        <a href="#" className="group inline-flex items-center gap-2 rounded-[10px] bg-foret px-4 py-2.5 text-[13px] font-bold text-white">
+          Voir tous les départements <ArrowRight className="transition-transform group-hover:translate-x-1" />
+        </a>
+      </div>
+    </div>
+  );
+
+  const cards = (
+    <div ref={track} className="flex w-max gap-4 px-6 [padding-inline:max(24px,calc((100vw-1120px)/2+24px))]" style={pinned ? { transform: `translateX(${-p * shift}px)` } : undefined}>
+      {departements.map((d) => (
+        <article key={d.nom} className="group flex h-[280px] w-[340px] shrink-0 snap-start flex-col gap-3 rounded-[22px] bg-papier p-6 transition-colors duration-300 hover:bg-flamme-profonde hover:text-white">
+          <h3 className="mb-auto font-display text-[22px] font-bold leading-tight tracking-tight">{d.nom}</h3>
+          <p className="text-[14px] leading-normal text-ecorce group-hover:text-white">{d.texte}</p>
+        </article>
+      ))}
+      <a href="#" className="group flex h-[280px] w-[280px] shrink-0 snap-start flex-col justify-between rounded-[22px] bg-foret p-6 text-white">
+        <span className="font-cond text-[64px] font-extrabold leading-none text-flamme">+10</span>
+        <span className="flex items-center justify-between font-display text-[18px] font-bold">Voir tous les départements <ArrowRight className="transition-transform group-hover:translate-x-1" /></span>
+      </a>
+    </div>
+  );
+
+  return (
+    <section ref={section} id="departements" aria-labelledby="t-dep" className="relative bg-white text-foret" style={pinned ? { height: `calc(100vh + ${shift}px)` } : undefined}>
+      <div className={pinned ? 'sticky top-0 flex h-screen flex-col justify-center gap-12 overflow-hidden' : 'flex flex-col gap-10 py-20'}>
+        {head}
+        <div className={pinned ? '' : 'snap-x snap-mandatory overflow-x-auto pb-4'}>{cards}</div>
+      </div>
+    </section>
+  );
+}

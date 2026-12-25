@@ -1,0 +1,91 @@
+// Contenus du site OIJD. À remplacer par les données de l'API quand le backend sera prêt.
+
+export const navLinks = [
+  { id: 'accueil', label: 'Accueil', to: '/', hash: 'top' },
+  { id: 'organisation', label: "L'organisation", to: '/', hash: 'organisation', menu: true },
+  { id: 'actualites', label: 'Actualités & activités', to: '/', hash: 'actualites', menu: true },
+  { id: 'appels', label: 'Appels & opportunités', to: '/appels' },
+  { id: 'contact', label: 'Contact', to: '/', hash: 'contact' },
+];
+
+// Logos : copier les fichiers de l'ancien site dans public/images/partenaires/ avec ces noms.
+// Menus déroulants de la barre de navigation
+export const navMenus = {
+  organisation: {
+    items: [
+      { icon: 'info', titre: 'À propos', texte: 'Histoire, vision, missions et valeurs', hash: 'organisation' },
+      { icon: 'reseau', titre: 'Gouvernance', texte: 'Président, bureau exécutif et conseil de régulation', hash: 'president' },
+      { icon: 'batiment', titre: 'Départements', texte: 'Les 14 départements et leurs responsables', hash: 'departements' },
+      { icon: 'globe', titre: "Zone d'action", texte: "Les pays où l'OIJD est présente", hash: 'zone' },
+    ],
+    vedette: { ton: 'feuille', icon: 'mains', titre: 'Devenir membre', texte: "Quatre étapes pour rejoindre la jeunesse diplomatique.", hash: 'adhesion' },
+  },
+  actualites: {
+    items: [
+      { icon: 'journal', titre: 'Actualités', texte: 'Communiqués et vie institutionnelle', hash: 'actualites' },
+      { icon: 'calendrier', titre: 'Événements', texte: 'MUN, conférences et rencontres', hash: 'actualites' },
+      { icon: 'photo', titre: 'Galerie', texte: 'Retour en images sur nos activités', to: '/galerie' },
+      { icon: 'question', titre: 'Questions fréquentes', texte: "Tout savoir sur l'adhésion et nos activités", hash: 'faq' },
+    ],
+    vedette: { ton: 'flamme', icon: 'megaphone', titre: 'Appels & opportunités', texte: 'Projets, candidatures et offres ouvertes aux jeunes.', to: '/appels' },
+  },
+};
+
+export const partenaires = [
+  { groupe: 'institutions', type: 'Institution publique', nom: "Ministère de la Promotion de la Jeunesse, de l'Emploi des jeunes et du Service civique", logo: '/images/partenaires/ministere-jeunesse.png' },
+  { groupe: 'institutions', type: 'Organisation internationale', nom: 'PNUD', logo: '/images/partenaires/pnud.png' },
+  { groupe: 'institutions', type: 'Organisation continentale', nom: 'Union panafricaine de la jeunesse', logo: '/images/partenaires/union-africaine-jeunesse.png' },
+  { groupe: 'societe-civile', type: 'Société civile', nom: 'ONG-PAD, Paix Actions et Développement', logo: '/images/partenaires/ong-paix-developpement.png' },
+];
+
+export const missions = [
+  { titre: 'Former la relève diplomatique', texte: 'Renforcer les capacités des jeunes en diplomatie, leadership et relations internationales.', fond: 'bg-flamme-profonde text-white', photo: 'Photo : formation des membres' },
+  { titre: 'Promouvoir la paix et le dialogue', texte: 'Encourager la culture de la paix, la médiation et le vivre-ensemble.', fond: 'bg-foret text-white ring-1 ring-white/10', photo: 'Photo : médiation et dialogue' },
+  { titre: 'Accompagner les initiatives jeunes', texte: 'Soutenir les projets, appels et programmes portés par la jeunesse engagée.', fond: 'bg-feuille-texte text-white', photo: 'Photo : projet porté par des membres' },
+  { titre: 'Développer la coopération', texte: 'Tisser des partenariats avec les institutions, ONG et organisations internationales.', fond: 'bg-papier text-foret', photo: 'Photo : signature de partenariat' },
+];
+
+export const chiffres = [
+  { valeur: '320+', libelle: 'membres engagés', couleur: 'text-flamme' },
+  { valeur: '14', libelle: 'départements', couleur: 'text-white' },
+  { valeur: '5', libelle: 'appels publiés', couleur: 'text-pousse' },
+  { valeur: '3', libelle: 'activités menées', couleur: 'text-white' },
+];
+
+// Pays où l'OIJD a une section (orange) ou a agi (blanc). Compléter la liste.
+export const lieux = [
+  { nom: "Côte d'Ivoire", detail: 'Section OIJD · Abidjan', lat: 5.35, lon: -4.0, section: true },
+  { nom: 'France', detail: 'Fabrique de la Diplomatie · Paris, septembre 2026', lat: 48.86, lon: 2.35, section: false },
+];
+
+export const actualites = [
+  { categorie: 'Vie institutionnelle', date: '9 et 10 septembre 2026', titre: "L'OIJD à la Fabrique de la Diplomatie, Paris 2026", resume: "Deux jours d'échanges organisés par le ministère français de l'Europe et des Affaires étrangères, avec des présidents d'organisations de jeunesse, des diplomates et le corps diplomatique ivoirien.", image: '/images/actualites/fabrique-diplomatie.jpg', theme: 'clair' },
+  { categorie: 'Vie institutionnelle', date: '1er août 2026', titre: 'Séance de travail du bureau exécutif et du conseil de régulation', resume: "Le bureau exécutif et le conseil de régulation de l'OIJD ont tenu une séance de travail de la plus haute importance.", image: '/images/actualites/seance-travail-bureau.jpg', theme: 'papier' },
+  { categorie: 'Anniversaire', date: '24 août 2026', titre: "1 an d'engagement : joyeux anniversaire à l'OIJD CIV", resume: "Retour sur une année marquée par la mobilisation et les actions de la Section Côte d'Ivoire.", image: '/images/actualites/un-an-engagement.jpg', theme: 'flamme' },
+  { categorie: 'Partenariat', date: '23 juillet 2026', titre: "Partenariat stratégique entre l'OIJD-CI et la CDIDES", resume: 'Une convention de partenariat stratégique pour renforcer le leadership des jeunes, promouvoir la diplomatie et développer des initiatives à fort impact.', image: '/images/actualites/partenariat-cdides.jpg', theme: 'foret' },
+  { categorie: 'Événement', date: '22 août 2026', titre: "Model United Nations au Swiss UMEF Campus d'Abidjan", resume: 'Retour en images sur le MUN qui a réuni de jeunes diplomates en herbe à Abidjan.', image: '/images/actualites/mun-abidjan.jpg', theme: 'clair' },
+  { categorie: 'Vie associative', date: '8 août 2026', titre: 'Picnic Color 2026', resume: 'Une journée de détente et de cohésion : chaque membre représente une couleur tirée au sort, à travers sa tenue et ses amuse-bouches.', image: '/images/actualites/picnic-color.jpg', theme: 'feuille' },
+];
+
+export const departements = [
+  { nom: 'Communication', texte: "Valoriser les actions de l'OIJD, animer les réseaux et donner une voix forte à la jeunesse diplomatique." },
+  { nom: 'Administration', texte: 'Assurer le fonctionnement quotidien, la coordination interne et le suivi administratif des activités.' },
+  { nom: 'Ressources humaines', texte: 'Accompagner les membres, organiser le recrutement et veiller à la montée en compétences de chacun.' },
+  { nom: 'Finances', texte: 'Garantir une gestion rigoureuse et transparente des ressources, du budget et du financement des projets.' },
+];
+
+export const etapesAdhesion = [
+  { titre: 'Déposer sa candidature', texte: "CV, lettre de motivation et pièce d'identité, sans créer de compte." },
+  { titre: 'Étude du dossier', texte: 'Suivi en ligne grâce au numéro de dossier reçu par e-mail.' },
+  { titre: "Régler l'adhésion", texte: '15 000 FCFA en espèces, mobile money, virement ou chèque.' },
+  { titre: 'Accéder à son espace', texte: 'Compte activé après le paiement, reçu envoyé par e-mail.' },
+];
+
+export const faq = [
+  { q: "Qui peut rejoindre l'OIJD ?", r: "Tout jeune intéressé par la diplomatie, la coopération internationale et l'engagement citoyen peut déposer une candidature en ligne." },
+  { q: 'Faut-il créer un compte pour candidater ?', r: "Non. Vous remplissez le formulaire et joignez vos pièces. Vous recevez ensuite par e-mail un numéro de dossier et un lien pour suivre son traitement." },
+  { q: "Combien coûte l'adhésion ?", r: "Les frais d'adhésion sont de 15 000 FCFA, puis la cotisation est de 2 000 FCFA par mois. Vous pouvez régler plusieurs mois d'avance." },
+  { q: 'Comment payer ?', r: "Auprès du Trésorier, en espèces, par mobile money (Wave, Orange Money, MTN MoMo, Moov Money), par virement ou par chèque. Chaque paiement donne lieu à un reçu." },
+  { q: 'Quand mon espace membre est-il activé ?', r: "Dès que le paiement de l'adhésion est enregistré. Vous recevez alors un lien d'activation pour choisir votre mot de passe." },
+  { q: 'Puis-je changer de département ?', r: "Oui, depuis votre espace membre, avec une demande de mutation. La décision revient à l'administration." },
+];
