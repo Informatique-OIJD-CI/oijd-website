@@ -16,3 +16,5 @@ npm run dev
 ```
 
 Le site s'ouvre sur http://localhost:5173.
+
+par le DEPARTEMENT INFORMATIQUE DE L'ORGANISATION INTERNATIONNAL DE LA JEUNESSE DIPLOMATQIUE (OIJD)
