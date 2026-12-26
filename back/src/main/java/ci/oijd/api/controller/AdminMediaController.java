@@ -61,6 +61,13 @@ public class AdminMediaController {
         return envoyerChez("supabase", dossier, fichier);
     }
 
+    @PostMapping(value = "/cloudinary/{dossier}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Envoyer une image dans Cloudinary")
+    public MediaResponse envoyerCloudinary(@PathVariable String dossier, @RequestPart("fichier") MultipartFile fichier) {
+        return envoyerChez("cloudinary", dossier, fichier);
+    }
+
     @DeleteMapping("/cloudflare")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(summary = "Supprimer une image de Cloudflare R2 (cle renvoyée à l'envoi)")
@@ -73,6 +80,13 @@ public class AdminMediaController {
     @Operation(summary = "Supprimer une image de Supabase Storage (cle renvoyée à l'envoi)")
     public void supprimerSupabase(@RequestParam String cle) {
         stockageService.supprimerMedia("supabase", cle);
+    }
+
+    @DeleteMapping("/cloudinary")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Supprimer une image de Cloudinary (cle renvoyée à l'envoi)")
+    public void supprimerCloudinary(@RequestParam String cle) {
+        stockageService.supprimerMedia("cloudinary", cle);
     }
 
     private MediaResponse envoyerChez(String fournisseur, String dossier, MultipartFile fichier) {

@@ -20,7 +20,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Vérifie et range les fichiers chez le bon fournisseur (local, supabase ou cloudflare).
+ * Vérifie et range les fichiers chez le bon fournisseur (local, supabase, cloudflare ou cloudinary).
  * - Images publiques (actualités, logos, portraits) : app.stockage.medias, ou le fournisseur choisi dans la route.
  * - Pièces des candidatures (CV, lettre, pièce d'identité) : app.stockage.pieces, toujours dans l'espace privé ;
  *   seul un administrateur peut les télécharger, par l'API.
@@ -117,7 +117,7 @@ public class StockageService {
     private FournisseurStockage fournisseur(String nom) {
         FournisseurStockage f = fournisseurs.get(nom);
         if (f == null) {
-            throw new RequeteInvalideException("Fournisseur de stockage inconnu : " + nom + " (local, supabase ou cloudflare).");
+            throw new RequeteInvalideException("Fournisseur de stockage inconnu : " + nom + " (local, supabase, cloudflare ou cloudinary).");
         }
         if (!f.disponible()) {
             throw new StockageIndisponibleException("Le stockage « " + nom + " » n'est pas configuré sur le serveur.");

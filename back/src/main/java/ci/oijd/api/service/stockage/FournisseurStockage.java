@@ -1,12 +1,12 @@
 package ci.oijd.api.service.stockage;
 
 /**
- * Un endroit où ranger les fichiers : disque local, Supabase Storage ou Cloudflare R2.
+ * Un endroit où ranger les fichiers : disque local, Supabase Storage, Cloudflare R2 ou Cloudinary (images seulement).
  * Chaque fournisseur a deux espaces : public (images du site) et privé (pièces des candidatures).
  */
 public interface FournisseurStockage {
 
-    /** Nom utilisé dans la configuration et les routes : local, supabase ou cloudflare. */
+    /** Nom utilisé dans la configuration et les routes : local, supabase, cloudflare ou cloudinary. */
     String nom();
 
     /** Vrai si les réglages nécessaires sont renseignés. */

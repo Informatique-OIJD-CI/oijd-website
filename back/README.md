@@ -29,7 +29,7 @@ Voir `.env.example`. Les valeurs par défaut suffisent en local ; en production,
 | `JWT_SECRET` | clé de signature des jetons, **32 caractères minimum**, à garder secrète |
 | `CORS_ORIGINES` | adresse(s) du front, séparées par des virgules |
 | `ADMIN_EMAIL`, `ADMIN_MOT_DE_PASSE` | premier compte administrateur, créé au démarrage s'il n'existe pas (mot de passe : 12 caractères minimum) |
-| `STOCKAGE_MEDIAS`, `STOCKAGE_PIECES` | où ranger les images et les pièces des candidatures : `local`, `supabase` ou `cloudflare` (voir « Stockage des fichiers ») |
+| `STOCKAGE_MEDIAS`, `STOCKAGE_PIECES` | où ranger les images et les pièces des candidatures : `local`, `supabase`, `cloudflare` ou `cloudinary` (images seulement) (voir « Stockage des fichiers ») |
 | `STOCKAGE_DOSSIER` | dossier du stockage `local` (`./uploads` par défaut) |
 | `FRONT_URL` | adresse du site, pour les liens d'activation (`https://oijd-website.vercel.app` par défaut) |
 
@@ -79,27 +79,31 @@ Voir `.env.example`. Les valeurs par défaut suffisent en local ; en production,
 | POST | `/api/admin/medias/cloudflare/{dossier}` | envoyer une image dans Cloudflare R2 |
 | POST | `/api/admin/medias/supabase/{dossier}` | envoyer une image dans Supabase Storage |
 | DELETE | `/api/admin/medias/cloudflare?cle=…` | supprimer une image de Cloudflare R2 |
+| POST | `/api/admin/medias/cloudinary/{dossier}` | envoyer une image dans Cloudinary |
+| DELETE | `/api/admin/medias/cloudinary?cle=…` | supprimer une image de Cloudinary |
 | DELETE | `/api/admin/medias/supabase?cle=…` | supprimer une image de Supabase Storage |
 | GET | `/api/admin/utilisateurs` | comptes |
 | PATCH | `/api/admin/utilisateurs/{id}` | changer le rôle ou désactiver (`{ role, actif }`) |
 | POST | `/api/admin/utilisateurs/{id}/activation` | nouveau lien d'activation |
 
-`{dossier}` : `actualites`, `partenaires` ou `bureau`. Le `chemin` renvoyé se met dans le champ image, logo ou photo : c'est l'adresse publique de l'image chez Supabase ou Cloudflare, ou `medias/…` en local (servi par `GET /api/medias/…`).
+`{dossier}` : `actualites`, `partenaires` ou `bureau`. Le `chemin` renvoyé se met dans le champ image, logo ou photo : c'est l'adresse publique de l'image chez Supabase, Cloudflare ou Cloudinary, ou `medias/…` en local (servi par `GET /api/medias/…`).
 
 ## Stockage des fichiers
 
-Trois fournisseurs, choisis par variables d'environnement :
+Quatre fournisseurs, choisis par variables d'environnement :
 
 | Fournisseur | Images (public) | Pièces des candidatures (privé) | Réglages |
 |---|---|---|---|
 | `local` | disque du serveur, servi par `/api/medias/…` | disque du serveur | `STOCKAGE_DOSSIER` |
 | `supabase` | bucket public `medias` | bucket privé `candidatures` | `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` |
 | `cloudflare` | bucket R2 public, servi par `R2_PUBLIC_URL` | bucket R2 privé | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_URL` |
+| `cloudinary` | dossier `oijd/` (`CLOUDINARY_DOSSIER`), adresse `res.cloudinary.com` en `f_auto,q_auto` | non : utiliser `supabase` pour les pièces | `CLOUDINARY_URL` |
 
-- `STOCKAGE_MEDIAS` et `STOCKAGE_PIECES` désignent le fournisseur par défaut. Les routes `/cloudflare/…` et `/supabase/…` permettent d'en viser un précisément.
+- `STOCKAGE_MEDIAS` et `STOCKAGE_PIECES` désignent le fournisseur par défaut. Les routes `/cloudflare/…`, `/supabase/…` et `/cloudinary/…` permettent d'en viser un précisément.
 - Sur Render, le disque est effacé à chaque redéploiement : en production, utiliser `supabase` ou `cloudflare`.
 - Les pièces restent privées chez tous les fournisseurs ; seul un administrateur les télécharge, par `GET /api/admin/candidatures/{id}/pieces/{type}`. En base, une pièce est enregistrée sous la forme `supabase://…` ou `cloudflare://…` (chemin simple pour le local, ce qui garde les anciens dossiers lisibles).
-- La clé `service_role` de Supabase et les clés R2 restent sur le serveur (Render) : jamais dans le front ni sur Vercel.
+- Configuration conseillée : `STOCKAGE_MEDIAS=cloudinary` et `STOCKAGE_PIECES=supabase`.
+- La clé `service_role` de Supabase, `CLOUDINARY_URL` et les clés R2 restent sur le serveur (Render) : jamais dans le front ni sur Vercel.
 
 ## Parcours d'adhésion
 
@@ -135,7 +139,7 @@ src/main/java/ci/oijd/api/
   OijdApiApplication.java
   controller/   points d'accès REST (aucune logique métier)
   service/      logique métier, transactions, stockage des fichiers
-    stockage/   fournisseurs de stockage : local, Supabase Storage, Cloudflare R2
+    stockage/   fournisseurs de stockage : local, Supabase Storage, Cloudflare R2, Cloudinary
   repository/   accès à la base (Spring Data JPA)
   entity/       tables de la base (JPA)
   dto/          objets échangés avec le front (requêtes et réponses)

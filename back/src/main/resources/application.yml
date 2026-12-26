@@ -44,7 +44,7 @@ app:
   stockage:
     # Dossier local (fournisseur « local ») : effacé à chaque redéploiement sur Render
     dossier: ${STOCKAGE_DOSSIER:./uploads}
-    # Fournisseur par défaut : local, supabase ou cloudflare
+    # Fournisseur par défaut : local, supabase, cloudflare ou cloudinary (cloudinary : images seulement)
     medias: ${STOCKAGE_MEDIAS:local}
     pieces: ${STOCKAGE_PIECES:local}
     supabase:
@@ -60,6 +60,10 @@ app:
       bucket-pieces: ${R2_BUCKET_PIECES:oijd-candidatures}
       # Adresse publique du bucket des images (domaine r2.dev ou domaine personnalisé)
       url-publique: ${R2_PUBLIC_URL:}
+    cloudinary:
+      # Valeur « API environment variable » du tableau de bord : cloudinary://cle:secret@cloud
+      url: ${CLOUDINARY_URL:}
+      dossier: ${CLOUDINARY_DOSSIER:oijd}
   admin:
     # Compte administrateur créé au premier démarrage s'il n'existe pas encore.
     email: ${ADMIN_EMAIL:}
