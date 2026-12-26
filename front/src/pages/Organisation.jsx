@@ -5,6 +5,7 @@ import { missions } from '../data/content.js';
 import useCharger, { messageErreur } from '../hooks/useCharger.js';
 import { PageHeader, PageCorps, Chargement, Erreur } from '../components/Page.jsx';
 import { ArrowRight } from '../components/Arrow.jsx';
+import VideoPresentation from '../components/VideoPresentation.jsx';
 
 const groupes = [
   { cle: 'PRESIDENCE', titre: 'Présidence' },
@@ -31,7 +32,9 @@ export default function Organisation() {
         surtitre="L'organisation"
         titre="Organisation Internationale de la Jeunesse Diplomatique, section Côte d'Ivoire"
         intro="Une organisation de jeunes engagés autour de la diplomatie, de la coopération et du leadership responsable."
-      />
+      >
+        <VideoPresentation className="mt-6" />
+      </PageHeader>
       <PageCorps>
         <section aria-labelledby="t-missions" className="flex flex-col gap-6">
           <h2 id="t-missions" className="font-display text-[28px] font-bold tracking-[-0.03em]">Nos missions</h2>

@@ -17,8 +17,7 @@ export default function Footer() {
           <div className="flex flex-col gap-3 text-[13.2px]">
             <strong className="mb-1 font-semibold text-white">Contact</strong>
             <span>Abidjan, Côte d'Ivoire</span>
-            <span>[TÉLÉPHONE]</span>
-            <a href="mailto:contact@oijd-civ.org" className="hover:text-white">contact@oijd-civ.org</a>
+            <a href="mailto:oijdciv@gmail.com" className="hover:text-white">oijdciv@gmail.com</a>
           </div>
         </div>
         <p aria-hidden="true" className="mt-16 whitespace-nowrap font-display text-[clamp(48px,7.92vw,109px)] font-extrabold leading-[.85] tracking-[-0.05em] text-[#16301B]">jeunesse diplomatique</p>

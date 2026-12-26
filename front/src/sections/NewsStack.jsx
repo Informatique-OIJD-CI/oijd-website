@@ -18,13 +18,14 @@ const themes = {
 const HAUT = 110; // où les cartes se posent (px depuis le haut de l'écran)
 const PAS = 14; // léger décalage entre cartes empilées
 const RETRAIT = 0.05; // une carte recouverte rétrécit de 5 % par carte posée dessus
+const MAX = 6; // nombre d'actualités montrées sur l'accueil
 
 /**
  * Pile de cartes au défilement : chaque carte se pose en haut de l'écran,
  * la suivante vient la recouvrir et la carte du dessous recule légèrement.
  */
 export default function NewsStack() {
-  const actualites = useApi('actualites', api.actualites, actualitesLocaux);
+  const actualites = useApi('actualites', api.actualites, actualitesLocaux).slice(0, MAX);
   const reduce = useReducedMotion();
   const cards = useRef([]);
 
@@ -33,7 +34,7 @@ export default function NewsStack() {
     let raf = 0;
     const update = () => {
       raf = 0;
-      const els = cards.current.filter(Boolean);
+      const els = cards.current.slice(0, actualites.length).filter(Boolean);
       els.forEach((el, i) => {
         // Nombre de cartes suivantes déjà posées sur celle-ci (avec progression)
         let depth = 0;
@@ -51,7 +52,7 @@ export default function NewsStack() {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); cancelAnimationFrame(raf); };
-  }, [reduce]);
+  }, [reduce, actualites.length]);
 
   return (
     <section id="actualites" aria-labelledby="t-act" className="bg-papier text-foret">
@@ -67,9 +68,9 @@ export default function NewsStack() {
         </div>
         <ol className="m-0 list-none p-0">
           {actualites.map((a, i) => {
-            const t = themes[a.theme];
+            const t = themes[a.theme] ?? themes.clair;
             return (
-              <li key={a.titre} className="mb-8 md:sticky md:mb-[18vh] md:last:mb-0" style={{ top: HAUT + i * PAS }}>
+              <li key={a.id ?? a.titre} className="mb-8 md:sticky md:mb-[18vh] md:last:mb-0" style={{ top: HAUT + i * PAS }}>
                 <Link
                   to={a.id ? `/actualites/${a.id}` : '/actualites'}
                   ref={(el) => (cards.current[i] = el)}
@@ -81,7 +82,7 @@ export default function NewsStack() {
                   <div className="flex min-h-0 flex-col gap-3 px-2 pb-2 md:flex-[1_1_44%] md:py-4 md:pr-4">
                     <span className={`text-[12.5px] font-semibold ${t.meta}`}>{a.categorie} · {a.date}</span>
                     <h3 className="font-display text-[clamp(20px,2vw,26px)] font-bold leading-tight tracking-[-0.02em]">{a.titre}</h3>
-                    <p className={`text-[14px] leading-relaxed ${t.texte}`}>{a.resume}</p>
+                    <p className={`text-[14px] leading-relaxed md:line-clamp-5 ${t.texte}`}>{a.resume}</p>
                     <span className="mt-auto inline-flex items-center gap-2 pt-2 text-[13px] font-bold">Lire la suite <ArrowRight /></span>
                   </div>
                 </Link>

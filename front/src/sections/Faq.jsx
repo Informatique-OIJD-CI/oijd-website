@@ -11,7 +11,7 @@ export default function Faq() {
           <h2 id="t-faq" className="reveal font-display text-[clamp(26px,2.99vw,41px)] font-bold leading-[1.02] tracking-[-0.04em]">Questions fréquentes</h2>
           <p className="reveal text-[13.2px] leading-relaxed text-ecorce">
             Une autre question ? Écrivez-nous à{' '}
-            <a href="mailto:contact@oijd-civ.org" className="font-semibold text-feuille-texte underline underline-offset-4">contact@oijd-civ.org</a>.
+            <a href="mailto:oijdciv@gmail.com" className="font-semibold text-feuille-texte underline underline-offset-4">oijdciv@gmail.com</a>.
           </p>
         </div>
         <div className="min-w-0 flex-[1_1_560px] border-t-[3px] border-foret">
