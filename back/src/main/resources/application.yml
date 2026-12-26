@@ -31,7 +31,8 @@ server:
 
 app:
   cors:
-    origines: ${CORS_ORIGINES:http://localhost:5173}
+    # Adresses autorisées à appeler l'API depuis un navigateur (site Vercel, Vite, Docker)
+    origines: ${CORS_ORIGINES:https://oijd-website.vercel.app,http://localhost:5173,http://localhost:8081}
   jwt:
     # 32 caractères minimum. À remplacer obligatoirement en production.
     secret: ${JWT_SECRET:dev-uniquement-changez-moi-0123456789abcdef}
