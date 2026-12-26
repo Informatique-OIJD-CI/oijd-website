@@ -50,12 +50,16 @@ export default function Departments() {
 
   const cards = (
     <div ref={track} className="flex w-max gap-4 px-6 [padding-inline:max(24px,calc((100vw-1120px)/2+24px))]" style={pinned ? { transform: `translateX(${-p * shift}px)` } : undefined}>
-      {departements.filter((d) => d.texte).slice(0, 4).map((d) => (
-        <Link to={`/organisation/departements/${d.slug}`} key={d.nom} className="group flex h-[280px] w-[340px] shrink-0 snap-start flex-col gap-3 rounded-[22px] bg-papier p-6 transition-colors duration-300 hover:bg-flamme-profonde hover:text-white">
-          <h3 className="mb-auto font-display text-[22px] font-bold leading-tight tracking-tight">{d.nom}</h3>
-          <p className="text-[14px] leading-normal text-ecorce group-hover:text-white">{d.texte}</p>
-        </Link>
-      ))}
+      {departements.filter((d) => d.texte).slice(0, 4).map((d, i) => {
+        const actif = i === 0; // une seule carte en aplat orange, les autres cernées
+        return (
+          <Link to={`/organisation/departements/${d.slug}`} key={d.nom} className={`group flex h-[280px] w-[340px] shrink-0 snap-start flex-col gap-3 rounded-[22px] border p-6 transition-colors duration-300 ${actif ? 'border-flamme-texte bg-flamme-texte text-white' : 'border-foret bg-white hover:border-flamme-texte hover:bg-flamme-texte hover:text-white'}`}>
+            <span aria-hidden="true" className={`grid h-9 w-9 place-items-center rounded-full transition-colors ${actif ? 'bg-white text-flamme-texte' : 'bg-flamme-texte text-white group-hover:bg-white group-hover:text-flamme-texte'}`}><ArrowRight /></span>
+            <h3 className="mb-auto mt-2 font-display text-[22px] font-bold leading-tight tracking-tight">{d.nom}</h3>
+            <p className={`text-[14px] leading-normal ${actif ? 'text-white' : 'text-ecorce group-hover:text-white'}`}>{d.texte}</p>
+          </Link>
+        );
+      })}
       <Link to="/organisation/departements" className="group flex h-[280px] w-[280px] shrink-0 snap-start flex-col justify-between rounded-[22px] bg-foret p-6 text-white">
         <span className="font-cond text-[64px] font-extrabold leading-none text-flamme">+{departements.length - Math.min(4, departements.filter((d) => d.texte).length)}</span>
         <span className="flex items-center justify-between font-display text-[18px] font-bold">Voir tous les départements <ArrowRight className="transition-transform group-hover:translate-x-1" /></span>
@@ -64,7 +68,7 @@ export default function Departments() {
   );
 
   return (
-    <section ref={section} id="departements" aria-labelledby="t-dep" className="relative bg-white text-foret" style={pinned ? { height: `calc(100vh + ${shift}px)` } : undefined}>
+    <section ref={section} id="departements" aria-labelledby="t-dep" className="relative bg-papier text-foret" style={pinned ? { height: `calc(100vh + ${shift}px)` } : undefined}>
       <div className={pinned ? 'sticky top-0 flex h-screen flex-col justify-center gap-12 overflow-hidden' : 'flex flex-col gap-10 py-20'}>
         {head}
         <div className={pinned ? '' : 'snap-x snap-mandatory overflow-x-auto pb-4'}>{cards}</div>
