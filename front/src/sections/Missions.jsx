@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { missions } from '../data/content.js';
 import { ArrowRight } from '../components/Arrow.jsx';
@@ -11,9 +12,9 @@ export default function Missions() {
         <h2 id="t-org" className="reveal max-w-[14em] font-display text-[clamp(24px,2.82vw,37px)] font-bold leading-[1.04] tracking-[-0.04em]">
           Nous fédérons une jeunesse engagée autour de la diplomatie, de la coopération et du leadership responsable.
         </h2>
-        <a href="#" className="group mt-8 inline-flex items-center gap-2.5 rounded-full border-[1.5px] border-foret px-5 py-3.5 font-bold">
+        <Link to="/organisation" className="group mt-8 inline-flex items-center gap-2.5 rounded-full border-[1.5px] border-foret px-5 py-3.5 font-bold">
           En savoir plus sur l'OIJD <ArrowRight className="transition-transform group-hover:translate-x-1" />
-        </a>
+        </Link>
         <div className="reveal mt-12 flex flex-col gap-3.5 md:flex-row">
           {missions.map((m, i) => {
             const on = open === i;

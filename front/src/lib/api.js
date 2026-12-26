@@ -31,7 +31,7 @@ async function request(path, { method = 'GET', body, token } = {}) {
 /** Points d'accès prévus ; à aligner sur les contrôleurs du backend. */
 export const api = {
   actualites: () => request('/actualites'),
-  appels: () => request('/appels'),
+  appels: (statut = '') => request(`/appels${statut ? `?statut=${statut}` : ''}`),
   departements: () => request('/departements'),
   partenaires: () => request('/partenaires'),
   sections: () => request('/sections'),
@@ -48,5 +48,40 @@ export const api = {
   suivreDossier: (numero, email) => request(`/candidatures/${encodeURIComponent(numero)}?email=${encodeURIComponent(email)}`),
   connexion: (email, motDePasse) => request('/auth/login', { method: 'POST', body: { email, motDePasse } }),
   moi: (token) => request('/auth/me', { token }),
+  activerCompte: (jeton, motDePasse) => request('/auth/activation', { method: 'POST', body: { jeton, motDePasse } }),
+  bureau: () => request('/bureau'),
+  appel: (id) => request(`/appels/${id}`),
+  departement: (slug) => request(`/departements/${encodeURIComponent(slug)}`),
+
+  // Espace membre (jeton obligatoire)
+  modifierProfil: (token, profil) => request('/membre/profil', { method: 'PUT', body: profil, token }),
+  changerMotDePasse: (token, ancien, nouveau) => request('/membre/mot-de-passe', { method: 'PUT', body: { ancien, nouveau }, token }),
+
+  // Administration (jeton d'un compte ADMIN). ressource : actualites, appels, departements, partenaires, bureau, sections
+  admin: {
+    lister: (token, ressource) => request(`/admin/${ressource}`, { token }),
+    creer: (token, ressource, data) => request(`/admin/${ressource}`, { method: 'POST', body: data, token }),
+    modifier: (token, ressource, id, data) => request(`/admin/${ressource}/${id}`, { method: 'PUT', body: data, token }),
+    supprimer: (token, ressource, id) => request(`/admin/${ressource}/${id}`, { method: 'DELETE', token }),
+    envoyerImage: (token, dossier, fichier) => {
+      const fd = new FormData();
+      fd.append('fichier', fichier);
+      return request(`/admin/medias/${dossier}`, { method: 'POST', body: fd, token });
+    },
+    candidatures: (token, statut = '', page = 0) => request(`/admin/candidatures?page=${page}${statut ? `&statut=${statut}` : ''}`, { token }),
+    changerStatut: (token, id, statut, commentaire) => request(`/admin/candidatures/${id}/statut`, { method: 'PATCH', body: { statut, commentaire }, token }),
+    piece: async (token, id, type) => {
+      const res = await fetch(`${BASE_URL}/admin/candidatures/${id}/pieces/${type}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) {
+        const err = new Error(res.status === 404 ? 'Pièce introuvable.' : `Erreur ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      return res.blob();
+    },
+    utilisateurs: (token) => request('/admin/utilisateurs', { token }),
+    modifierUtilisateur: (token, id, role, actif) => request(`/admin/utilisateurs/${id}`, { method: 'PATCH', body: { role, actif }, token }),
+    lienActivation: (token, id) => request(`/admin/utilisateurs/${id}/activation`, { method: 'POST', token }),
+  },
   actualite: (id) => request(`/actualites/${id}`),
 };

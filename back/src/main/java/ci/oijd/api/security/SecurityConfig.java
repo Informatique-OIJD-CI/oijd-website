@@ -18,6 +18,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Configuration
@@ -36,7 +37,8 @@ public class SecurityConfig {
                         // Candidature sans compte : dépôt et suivi
                         .requestMatchers(HttpMethod.POST, "/api/candidatures").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/candidatures/*").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/activation").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/medias/**").permitAll()
                         // Documentation
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/error").permitAll()
@@ -51,7 +53,15 @@ public class SecurityConfig {
     @Bean
     CorsConfigurationSource cors(AppProperties props) {
         CorsConfiguration c = new CorsConfiguration();
-        c.setAllowedOrigins(props.cors().origines());
+        // Origines de CORS_ORIGINES, plus toujours l'adresse du site (FRONT_URL) et ses aperçus Vercel :
+        // le site en production reste autorisé même si CORS_ORIGINES est incomplet.
+        List<String> origines = new ArrayList<>(props.cors().origines());
+        String site = props.frontUrl().replaceAll("/+$", "");
+        origines.add(site);
+        if (site.endsWith(".vercel.app")) {
+            origines.add(site.replace(".vercel.app", "-*.vercel.app"));
+        }
+        c.setAllowedOriginPatterns(origines);
         c.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         c.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         c.setMaxAge(3600L);

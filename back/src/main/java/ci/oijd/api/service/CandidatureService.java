@@ -1,5 +1,6 @@
 package ci.oijd.api.service;
 
+import ci.oijd.api.dto.ActivationLien;
 import ci.oijd.api.dto.CandidatureAdminDto;
 import ci.oijd.api.dto.CandidatureDepotResponse;
 import ci.oijd.api.dto.CandidatureRequest;
@@ -32,11 +33,14 @@ public class CandidatureService {
     private final CandidatureRepository depot;
     private final DepartementRepository departements;
     private final StockageService stockage;
+    private final CompteService compteService;
 
-    public CandidatureService(CandidatureRepository depot, DepartementRepository departements, StockageService stockage) {
+    public CandidatureService(CandidatureRepository depot, DepartementRepository departements, StockageService stockage,
+                              CompteService compteService) {
         this.depot = depot;
         this.departements = departements;
         this.stockage = stockage;
+        this.compteService = compteService;
     }
 
     @Transactional
@@ -87,7 +91,9 @@ public class CandidatureService {
         c.setStatut(ch.statut());
         c.setCommentaire(ch.commentaire());
         c.setMajLe(Instant.now());
-        return CandidatureAdminDto.from(c);
+        // Adhésion réglée : création du compte membre et lien d'activation à lui transmettre
+        ActivationLien lien = ch.statut() == Candidature.Statut.PAYEE ? compteService.creerPourCandidature(c) : null;
+        return CandidatureAdminDto.from(c, lien);
     }
 
     @Transactional(readOnly = true)

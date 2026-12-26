@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { departements as departementsLocaux } from '../data/content.js';
 import { api } from '../lib/api.js';
 import useApi from '../hooks/useApi.js';
@@ -40,9 +41,9 @@ export default function Departments() {
       </h2>
       <div className="flex max-w-[30em] flex-col items-start gap-4">
         <p className="text-[14px] leading-relaxed text-ecorce">Une organisation structurée autour de départements et de responsables identifiés, pour porter chaque mission de l'OIJD avec rigueur et engagement.</p>
-        <a href="#" className="group inline-flex items-center gap-2 rounded-[10px] bg-foret px-4 py-2.5 text-[13px] font-bold text-white">
+        <Link to="/organisation/departements" className="group inline-flex items-center gap-2 rounded-[10px] bg-foret px-4 py-2.5 text-[13px] font-bold text-white">
           Voir tous les départements <ArrowRight className="transition-transform group-hover:translate-x-1" />
-        </a>
+        </Link>
       </div>
     </div>
   );
@@ -50,15 +51,15 @@ export default function Departments() {
   const cards = (
     <div ref={track} className="flex w-max gap-4 px-6 [padding-inline:max(24px,calc((100vw-1120px)/2+24px))]" style={pinned ? { transform: `translateX(${-p * shift}px)` } : undefined}>
       {departements.filter((d) => d.texte).slice(0, 4).map((d) => (
-        <article key={d.nom} className="group flex h-[280px] w-[340px] shrink-0 snap-start flex-col gap-3 rounded-[22px] bg-papier p-6 transition-colors duration-300 hover:bg-flamme-profonde hover:text-white">
+        <Link to={`/organisation/departements/${d.slug}`} key={d.nom} className="group flex h-[280px] w-[340px] shrink-0 snap-start flex-col gap-3 rounded-[22px] bg-papier p-6 transition-colors duration-300 hover:bg-flamme-profonde hover:text-white">
           <h3 className="mb-auto font-display text-[22px] font-bold leading-tight tracking-tight">{d.nom}</h3>
           <p className="text-[14px] leading-normal text-ecorce group-hover:text-white">{d.texte}</p>
-        </article>
+        </Link>
       ))}
-      <a href="#" className="group flex h-[280px] w-[280px] shrink-0 snap-start flex-col justify-between rounded-[22px] bg-foret p-6 text-white">
+      <Link to="/organisation/departements" className="group flex h-[280px] w-[280px] shrink-0 snap-start flex-col justify-between rounded-[22px] bg-foret p-6 text-white">
         <span className="font-cond text-[64px] font-extrabold leading-none text-flamme">+{departements.length - Math.min(4, departements.filter((d) => d.texte).length)}</span>
         <span className="flex items-center justify-between font-display text-[18px] font-bold">Voir tous les départements <ArrowRight className="transition-transform group-hover:translate-x-1" /></span>
-      </a>
+      </Link>
     </div>
   );
 

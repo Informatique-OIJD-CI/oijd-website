@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useSession } from '../lib/session.jsx';
 import { navLinks, navMenus } from '../data/content.js';
 
 /**
@@ -8,6 +9,8 @@ import { navLinks, navMenus } from '../data/content.js';
  * - En descendant : se cache. En remontant ou dès que le défilement s'arrête : réapparaît.
  */
 export default function Navbar() {
+  const { session } = useSession();
+  const espace = session ? { to: session.utilisateur.role === 'ADMIN' ? '/admin' : '/espace', label: 'Mon espace' } : { to: '/connexion', label: 'Espace membre' };
   const [scrolled, setScrolled] = useState(false);
   const [compact, setCompact] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -158,9 +161,9 @@ export default function Navbar() {
               <button type="button" aria-label="Langue : français" className="nav-link hidden text-[11.4px] font-semibold text-white min-[1100px]:flex">
                 FR <Chevron />
               </button>
-              <Link to="/connexion" className="nav-link hidden text-[11.4px] font-semibold text-white min-[1100px]:flex">
+              <Link to={espace.to} className="nav-link hidden text-[11.4px] font-semibold text-white min-[1100px]:flex">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>
-                Espace membre
+                {espace.label}
               </Link>
               <Link to="/candidature" className="group flex items-center gap-2 whitespace-nowrap rounded-[10px] bg-flamme-texte px-4 py-2.5 text-[11.9px] font-bold text-white transition-colors hover:bg-[#A84800]">
                 Nous rejoindre
@@ -187,7 +190,7 @@ export default function Navbar() {
 
       {open && (
         <nav aria-label="Menu mobile" className="nav-menu mx-auto mt-2.5 max-w-[520px] rounded-[16px] p-2 min-[1100px]:hidden">
-          {[...navLinks, { id: 'membre', label: 'Espace membre', to: '/connexion' }].map((l) => (
+          {[...navLinks, { id: 'membre', label: espace.label, to: espace.to }].map((l) => (
             <a key={l.id} href={l.hash ? `/#${l.hash}` : l.to} onClick={(e) => { if (l.hash) go(e, l); else { e.preventDefault(); setOpen(false); navigate(l.to); } }} className="block rounded-[12px] px-5 py-3.5 text-[15px] font-semibold hover:bg-white/10">{l.label}</a>
           ))}
         </nav>

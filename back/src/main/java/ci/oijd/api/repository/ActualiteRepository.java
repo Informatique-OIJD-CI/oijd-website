@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface ActualiteRepository extends JpaRepository<Actualite, Long> {
     List<Actualite> findByPublieeTrueOrderByDatePublicationDesc();
+    List<Actualite> findAllByOrderByDatePublicationDesc();
 }

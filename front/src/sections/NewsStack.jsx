@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { actualites as actualitesLocaux } from '../data/content.js';
 import { api } from '../lib/api.js';
 import useApi from '../hooks/useApi.js';
+import { Link } from 'react-router-dom';
 import Photo from '../components/Photo.jsx';
 import { ArrowRight } from '../components/Arrow.jsx';
 import useReducedMotion from '../hooks/useReducedMotion.js';
@@ -60,18 +61,18 @@ export default function NewsStack() {
             <h2 id="t-act" className="reveal font-display text-[clamp(26px,3vw,40px)] font-bold leading-[1.04] tracking-[-0.035em]">Dernières nouvelles</h2>
             <p className="reveal text-[14px] text-ecorce">Les communiqués, événements et publications récents de l'OIJD.</p>
           </div>
-          <a href="#" className="group inline-flex items-center gap-2 rounded-[10px] border-[1.5px] border-foret px-4 py-2.5 text-[13px] font-bold">
+          <Link to="/actualites" className="group inline-flex items-center gap-2 rounded-[10px] border-[1.5px] border-foret px-4 py-2.5 text-[13px] font-bold">
             Toutes les actualités <ArrowRight className="transition-transform group-hover:translate-x-1" />
-          </a>
+          </Link>
         </div>
         <ol className="m-0 list-none p-0">
           {actualites.map((a, i) => {
             const t = themes[a.theme];
             return (
               <li key={a.titre} className="mb-8 md:sticky md:mb-[18vh] md:last:mb-0" style={{ top: HAUT + i * PAS }}>
-                <a
+                <Link
+                  to={a.id ? `/actualites/${a.id}` : '/actualites'}
                   ref={(el) => (cards.current[i] = el)}
-                  href="#"
                   className={`flex origin-top flex-col gap-6 overflow-hidden rounded-[26px] p-4 shadow-[0_30px_60px_-30px_rgba(14,34,18,.45)] will-change-transform md:h-[min(400px,calc(100vh-150px))] md:flex-row ${t.carte}`}
                 >
                   <div className="h-52 shrink-0 overflow-hidden rounded-[18px] md:h-auto md:flex-[1_1_56%]">
@@ -83,7 +84,7 @@ export default function NewsStack() {
                     <p className={`text-[14px] leading-relaxed ${t.texte}`}>{a.resume}</p>
                     <span className="mt-auto inline-flex items-center gap-2 pt-2 text-[13px] font-bold">Lire la suite <ArrowRight /></span>
                   </div>
-                </a>
+                </Link>
               </li>
             );
           })}

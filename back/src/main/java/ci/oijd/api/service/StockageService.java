@@ -67,6 +67,26 @@ public class StockageService {
         return racine.relativize(cible).toString().replace('\\', '/');
     }
 
+    /** Images publiques (photos d'actualités, logos, portraits) : JPG ou PNG, servies par /api/medias/**. */
+    public String enregistrerMedia(MultipartFile fichier, String dossier) {
+        if (!dossier.matches("[a-z-]+")) {
+            throw new RequeteInvalideException("Dossier de médias invalide.");
+        }
+        String nom = fichier == null || fichier.getOriginalFilename() == null ? "" : fichier.getOriginalFilename().toLowerCase(Locale.ROOT);
+        if (nom.endsWith(".pdf")) {
+            throw new RequeteInvalideException("L'image doit être un fichier JPG ou PNG.");
+        }
+        return enregistrer(fichier, "medias/" + dossier, "Image");
+    }
+
+    /** Lit un média public ; refuse tout ce qui n'est pas sous medias/. */
+    public Resource lireMedia(String cheminRelatif) {
+        if (!cheminRelatif.startsWith("medias/") || cheminRelatif.contains("..")) {
+            throw new RequeteInvalideException("Fichier introuvable.");
+        }
+        return lire(cheminRelatif);
+    }
+
     public Resource lire(String cheminRelatif) {
         Path chemin = racine.resolve(cheminRelatif).normalize();
         if (!chemin.startsWith(racine) || !Files.exists(chemin)) {

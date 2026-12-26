@@ -26,10 +26,14 @@ spring:
 
 server:
   port: ${PORT:8080}
+  # Derrière le proxy de Render : respecter https et le nom de domaine d'origine
+  forward-headers-strategy: framework
   error:
     include-message: always
 
 app:
+  # Adresse du site, utilisée pour les liens d'activation des comptes membres
+  front-url: ${FRONT_URL:https://oijd-website.vercel.app}
   cors:
     # Adresses autorisées à appeler l'API depuis un navigateur (site Vercel, Vite, Docker)
     origines: ${CORS_ORIGINES:https://oijd-website.vercel.app,http://localhost:5173,http://localhost:8081}

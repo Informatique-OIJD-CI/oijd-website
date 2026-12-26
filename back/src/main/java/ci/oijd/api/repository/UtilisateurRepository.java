@@ -8,4 +8,6 @@ import java.util.Optional;
 public interface UtilisateurRepository extends JpaRepository<Utilisateur, Long> {
     Optional<Utilisateur> findByEmailIgnoreCase(String email);
     boolean existsByEmailIgnoreCase(String email);
+    Optional<Utilisateur> findByJetonActivation(String jeton);
+    java.util.List<Utilisateur> findAllByOrderByCreeLeDesc();
 }

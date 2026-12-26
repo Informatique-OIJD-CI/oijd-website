@@ -9,4 +9,5 @@ import java.util.Optional;
 public interface DepartementRepository extends JpaRepository<Departement, Long> {
     List<Departement> findAllByOrderByOrdreAsc();
     Optional<Departement> findBySlug(String slug);
+    boolean existsBySlug(String slug);
 }

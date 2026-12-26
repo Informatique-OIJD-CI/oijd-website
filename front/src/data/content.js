@@ -13,17 +13,17 @@ export const navLinks = [
 export const navMenus = {
   organisation: {
     items: [
-      { icon: 'info', titre: 'À propos', texte: 'Histoire, vision, missions et valeurs', hash: 'organisation' },
-      { icon: 'reseau', titre: 'Gouvernance', texte: 'Président, bureau exécutif et conseil de régulation', hash: 'president' },
-      { icon: 'batiment', titre: 'Départements', texte: 'Les 14 départements et leurs responsables', hash: 'departements' },
+      { icon: 'info', titre: 'À propos', texte: 'Histoire, vision, missions et valeurs', to: '/organisation' },
+      { icon: 'reseau', titre: 'Gouvernance', texte: 'Président, vice-présidents et directeurs', to: '/organisation#bureau' },
+      { icon: 'batiment', titre: 'Départements', texte: 'Les 14 départements et leurs responsables', to: '/organisation/departements' },
       { icon: 'globe', titre: "Zone d'action", texte: "Les pays où l'OIJD est présente", hash: 'zone' },
     ],
     vedette: { ton: 'feuille', icon: 'mains', titre: 'Devenir membre', texte: "Quatre étapes pour rejoindre la jeunesse diplomatique.", hash: 'adhesion' },
   },
   actualites: {
     items: [
-      { icon: 'journal', titre: 'Actualités', texte: 'Communiqués et vie institutionnelle', hash: 'actualites' },
-      { icon: 'calendrier', titre: 'Événements', texte: 'MUN, conférences et rencontres', hash: 'actualites' },
+      { icon: 'journal', titre: 'Actualités', texte: 'Communiqués et vie institutionnelle', to: '/actualites' },
+      { icon: 'calendrier', titre: 'Suivre mon dossier', texte: 'Où en est ma candidature ?', to: '/suivi' },
       { icon: 'photo', titre: 'Galerie', texte: 'Retour en images sur nos activités', to: '/galerie' },
       { icon: 'question', titre: 'Questions fréquentes', texte: "Tout savoir sur l'adhésion et nos activités", hash: 'faq' },
     ],

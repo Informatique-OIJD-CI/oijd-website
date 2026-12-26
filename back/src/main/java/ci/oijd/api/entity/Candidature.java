@@ -47,6 +47,10 @@ public class Candidature {
     private Statut statut = Statut.RECUE;
     @Column(columnDefinition = "text")
     private String commentaire;
+    /** Compte membre créé quand l'adhésion est réglée. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "utilisateur_id")
+    private Utilisateur utilisateur;
     private Instant deposeeLe = Instant.now();
     private Instant majLe = Instant.now();
 }

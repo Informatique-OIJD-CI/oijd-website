@@ -1,5 +1,6 @@
 package ci.oijd.api.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.authentication.DisabledException;
@@ -33,6 +34,12 @@ public class GestionErreurs {
         ProblemDetail p = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Certains champs sont invalides.");
         p.setProperty("champs", champs);
         return p;
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail conflit() {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "Opération impossible : cet élément est utilisé ailleurs ou existe déjà.");
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)

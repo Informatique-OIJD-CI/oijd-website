@@ -29,7 +29,8 @@ Voir `.env.example`. Les valeurs par défaut suffisent en local ; en production,
 | `JWT_SECRET` | clé de signature des jetons, **32 caractères minimum**, à garder secrète |
 | `CORS_ORIGINES` | adresse(s) du front, séparées par des virgules |
 | `ADMIN_EMAIL`, `ADMIN_MOT_DE_PASSE` | premier compte administrateur, créé au démarrage s'il n'existe pas (mot de passe : 12 caractères minimum) |
-| `STOCKAGE_DOSSIER` | dossier des pièces jointes des candidatures (`./uploads` par défaut) |
+| `STOCKAGE_DOSSIER` | dossier des pièces jointes et des images (`./uploads` par défaut) |
+| `FRONT_URL` | adresse du site, pour les liens d'activation (`https://oijd-website.vercel.app` par défaut) |
 
 ## Routes
 
@@ -50,14 +51,41 @@ Voir `.env.example`. Les valeurs par défaut suffisent en local ; en production,
 | GET | `/api/candidatures/{numero}?email=` | suivi de dossier |
 | POST | `/api/auth/login` | connexion, renvoie un jeton JWT |
 
-### Connecté
+### Comptes et espace membre
 
-| Méthode | Route | Rôle | Usage |
+| Méthode | Route | Accès | Usage |
 |---|---|---|---|
-| GET | `/api/auth/me` | tout compte | profil du compte connecté |
-| GET | `/api/admin/candidatures?statut=` | ADMIN | liste paginée des candidatures |
-| PATCH | `/api/admin/candidatures/{id}/statut` | ADMIN | changer le statut (`RECUE`, `EN_ETUDE`, `ACCEPTEE`, `REFUSEE`, `PAYEE`) |
-| GET | `/api/admin/candidatures/{id}/pieces/{cv\|lettre\|piece-identite}` | ADMIN | télécharger une pièce |
+| POST | `/api/auth/activation` | public | le nouveau membre choisit son mot de passe (`{ jeton, motDePasse }`) |
+| GET | `/api/auth/me` | connecté | profil du compte connecté |
+| GET / PUT | `/api/membre/profil` | connecté | lire ou modifier nom, prénoms, téléphone |
+| PUT | `/api/membre/mot-de-passe` | connecté | changer son mot de passe (`{ ancien, nouveau }`) |
+
+### Administration (rôle ADMIN)
+
+| Méthode | Route | Usage |
+|---|---|---|
+| GET | `/api/admin/candidatures?statut=` | liste paginée des candidatures |
+| PATCH | `/api/admin/candidatures/{id}/statut` | changer le statut ; `PAYEE` crée le compte membre et renvoie son lien d'activation |
+| GET | `/api/admin/candidatures/{id}/pieces/{cv\|lettre\|piece-identite}` | télécharger une pièce |
+| GET, POST, PUT `/{id}`, DELETE `/{id}` | `/api/admin/actualites` | actualités (y compris non publiées) |
+| GET, POST, PUT `/{id}`, DELETE `/{id}` | `/api/admin/appels` | appels et opportunités |
+| GET, POST, PUT `/{id}`, DELETE `/{id}` | `/api/admin/departements` | départements (missions comprises) |
+| GET, POST, PUT `/{id}`, DELETE `/{id}` | `/api/admin/partenaires` | partenaires |
+| GET, POST, PUT `/{id}`, DELETE `/{id}` | `/api/admin/bureau` | membres du bureau exécutif |
+| GET, POST, PUT `/{id}`, DELETE `/{id}` | `/api/admin/sections` | lieux du globe |
+| POST | `/api/admin/medias/{actualites\|partenaires\|bureau}` | envoyer une image (champ `fichier`, JPG ou PNG) ; renvoie `{ chemin, url }` |
+| GET | `/api/admin/utilisateurs` | comptes |
+| PATCH | `/api/admin/utilisateurs/{id}` | changer le rôle ou désactiver (`{ role, actif }`) |
+| POST | `/api/admin/utilisateurs/{id}/activation` | nouveau lien d'activation |
+
+Les images envoyées sont servies publiquement par `GET /api/medias/…`.
+
+## Parcours d'adhésion
+
+1. Le candidat dépose son dossier (`POST /api/candidatures`) et reçoit un numéro.
+2. L'administration fait passer le statut à `EN_ETUDE`, puis `ACCEPTEE` (ou `REFUSEE`).
+3. Une fois l'adhésion réglée, le statut passe à `PAYEE` : l'API crée un compte membre **inactif** et renvoie un lien `https://…/activation?jeton=…`, valable 7 jours, à transmettre au membre.
+4. Le membre ouvre le lien et choisit son mot de passe (`POST /api/auth/activation`) : son compte est actif et il peut se connecter.
 
 Envoyer le jeton dans l'en-tête `Authorization: Bearer <jeton>`.
 
@@ -98,9 +126,9 @@ src/main/resources/
 
 ## À venir
 
-- Espace membre : cotisations, profil, département.
+- Cotisations des membres (dépend du moyen de paiement retenu).
 - Espace responsable de département.
-- Back-office : gestion des actualités, appels, départements et partenaires.
-- Envoi d'e-mails (accusé de dépôt, changement de statut).
+- Envoi d'e-mails (accusé de dépôt, changement de statut, lien d'activation).
+- Stockage des fichiers sur Supabase Storage : le disque de Render est effacé à chaque redéploiement.
 - Descriptions des départements Formation, Juridique, Suivi-évaluation, Logistique et Relations institutionnelles.
 - Photos des vice-présidents et directeurs (`membre_bureau.photo`).

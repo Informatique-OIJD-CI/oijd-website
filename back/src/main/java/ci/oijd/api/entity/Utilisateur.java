@@ -24,6 +24,10 @@ public class Utilisateur {
     private String prenoms;
     @Enumerated(EnumType.STRING)
     private Role role = Role.MEMBRE;
+    private String telephone;
     private boolean actif = true;
+    /** Jeton du lien d'activation envoyé au nouveau membre (usage unique). */
+    private String jetonActivation;
+    private Instant jetonExpireLe;
     private Instant creeLe = Instant.now();
 }
