@@ -13,6 +13,8 @@ export default function Navbar() {
   const espace = session ? { to: session.utilisateur.role === 'ADMIN' ? '/admin' : '/espace', label: 'Mon espace' } : { to: '/connexion', label: 'Espace membre' };
   const [scrolled, setScrolled] = useState(false);
   const [compact, setCompact] = useState(false);
+  // Barre réduite dépliée temporairement par le bouton « + » (survol, clic ou clavier)
+  const [deplie, setDeplie] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [intro, setIntro] = useState(false);
   const [open, setOpen] = useState(false);
@@ -89,7 +91,7 @@ export default function Navbar() {
     if (!el || !nav) { setMark((m) => ({ ...m, visible: false })); return; }
     const a = el.getBoundingClientRect(), b = nav.getBoundingClientRect();
     setMark({ left: a.left - b.left + 12, width: a.width - 24, visible: true });
-  }, [hover, active, compact, open]);
+  }, [hover, active, compact, open, deplie]);
 
   const go = (e, l) => {
     setActive(l.id);
@@ -111,13 +113,17 @@ export default function Navbar() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
-  useEffect(() => { if (hidden || intro || compact) setMenu(null); }, [hidden, intro, compact]);
+  useEffect(() => { if (hidden || intro || (compact && !deplie)) setMenu(null); }, [hidden, intro, compact, deplie]);
+  useEffect(() => { if (!compact || hidden) setDeplie(false); }, [compact, hidden]);
 
-  const small = compact && !open;
+  const small = compact && !open && !deplie;
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 px-6 transition-[transform,opacity,padding] duration-[400ms] ease-[cubic-bezier(.2,.8,.2,1)] ${scrolled ? 'is-scrolled pt-2.5' : 'pt-5'} ${(hidden || intro) && !open ? 'pointer-events-none -translate-y-[130%] opacity-0' : ''}`}>
-      <div className={`nav-glass mx-auto flex items-center justify-between gap-3 rounded-[14px] py-1.5 pl-2 pr-1.5 ${small ? 'max-w-[240px]' : 'max-w-[1120px]'}`}>
+    <header
+      onMouseLeave={() => setDeplie(false)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDeplie(false); }}
+      className={`fixed inset-x-0 top-0 z-50 px-6 transition-[transform,opacity,padding] duration-[400ms] ease-[cubic-bezier(.2,.8,.2,1)] ${scrolled ? 'is-scrolled pt-2.5' : 'pt-5'} ${(hidden || intro) && !open ? 'pointer-events-none -translate-y-[130%] opacity-0' : ''}`}>
+      <div className={`nav-glass mx-auto flex items-center justify-between gap-3 rounded-[14px] py-1.5 pl-2 pr-1.5 ${small ? 'max-w-[280px]' : 'max-w-[1120px]'}`}>
         <Link to="/" aria-label="OIJD, section Côte d'Ivoire, accueil" className="flex shrink-0 items-center gap-2.5 pr-1.5">
           <span className="flex size-10 items-center justify-center rounded-[10px] bg-white">
             <img src="/images/emblem-oijd.png" alt="" className="w-7" />
@@ -131,9 +137,21 @@ export default function Navbar() {
         </Link>
 
         {small ? (
-          <a href="/" onClick={(e) => go(e, navLinks[0])} className="nav-link px-4 text-[13px] font-semibold text-white" aria-current="page">
-            Accueil<span className="nav-mark" aria-hidden="true" />
-          </a>
+          <div className="flex items-center gap-1">
+            <a href="/" onClick={(e) => go(e, navLinks[0])} className="nav-link px-4 text-[13px] font-semibold text-white" aria-current="page">
+              Accueil<span className="nav-mark" aria-hidden="true" />
+            </a>
+            <button
+              type="button"
+              aria-label="Afficher tout le menu"
+              aria-expanded="false"
+              onMouseEnter={() => setDeplie(true)}
+              onClick={() => setDeplie(true)}
+              className="flex size-9 items-center justify-center rounded-[10px] border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+          </div>
         ) : (
           <>
             <nav ref={navRef} aria-label="Navigation principale" className="relative hidden items-center min-[1100px]:flex" onMouseLeave={() => { setHover(null); closeMenu(); }}>
