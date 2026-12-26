@@ -68,10 +68,21 @@ export const actualites = [
 ];
 
 export const departements = [
-  { nom: 'Communication', texte: "Valoriser les actions de l'OIJD, animer les réseaux et donner une voix forte à la jeunesse diplomatique." },
-  { nom: 'Administration', texte: 'Assurer le fonctionnement quotidien, la coordination interne et le suivi administratif des activités.' },
-  { nom: 'Ressources humaines', texte: 'Accompagner les membres, organiser le recrutement et veiller à la montée en compétences de chacun.' },
-  { nom: 'Finances', texte: 'Garantir une gestion rigoureuse et transparente des ressources, du budget et du financement des projets.' },
+  { slug: 'communication', nom: 'Communication', texte: "Valoriser les actions de l'OIJD, animer les réseaux et donner une voix forte à la jeunesse diplomatique." },
+  { slug: 'administration', nom: 'Administration', texte: 'Assurer le fonctionnement quotidien, la coordination interne et le suivi administratif des activités.' },
+  { slug: 'ressources-humaines', nom: 'Ressources humaines', texte: 'Accompagner les membres, organiser le recrutement et veiller à la montée en compétences de chacun.' },
+  { slug: 'finances', nom: 'Finances', texte: 'Garantir une gestion rigoureuse et transparente des ressources, du budget et du financement des projets.' },
+  // Descriptions à compléter pour les départements suivants
+  { slug: 'relations-exterieures', nom: 'Relations extérieures', texte: null },
+  { slug: 'projets-programmes', nom: 'Projets et programmes', texte: null },
+  { slug: 'formation', nom: 'Formation et renforcement des capacités', texte: null },
+  { slug: 'juridique', nom: 'Juridique', texte: null },
+  { slug: 'protocole', nom: 'Protocole', texte: null },
+  { slug: 'suivi-evaluation', nom: 'Suivi-évaluation', texte: null },
+  { slug: 'partenariat-cooperation', nom: 'Partenariat et coopération', texte: null },
+  { slug: 'logistique', nom: 'Logistique', texte: null },
+  { slug: 'mobilisation-vie-associative', nom: 'Mobilisation et vie associative', texte: null },
+  { slug: 'relations-institutionnelles', nom: 'Relations institutionnelles', texte: null },
 ];
 
 export const etapesAdhesion = [

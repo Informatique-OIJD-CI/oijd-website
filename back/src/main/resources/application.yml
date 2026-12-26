@@ -1,0 +1,48 @@
+
+spring:
+  application:
+    name: oijd-api
+  config:
+    # Lit le fichier .env du dossier back/ s'il existe (variables DB_*, JWT_SECRET…).
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/oijd}
+    username: ${DB_USER:oijd}
+    password: ${DB_PASSWORD:oijd}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # le schéma est géré par Flyway (src/main/resources/db/migration)
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 16MB
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: always
+
+app:
+  cors:
+    origines: ${CORS_ORIGINES:http://localhost:5173}
+  jwt:
+    # 32 caractères minimum. À remplacer obligatoirement en production.
+    secret: ${JWT_SECRET:dev-uniquement-changez-moi-0123456789abcdef}
+    duree-minutes: ${JWT_DUREE_MINUTES:480}
+  stockage:
+    dossier: ${STOCKAGE_DOSSIER:./uploads}
+  admin:
+    # Compte administrateur créé au premier démarrage s'il n'existe pas encore.
+    email: ${ADMIN_EMAIL:}
+    mot-de-passe: ${ADMIN_MOT_DE_PASSE:}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

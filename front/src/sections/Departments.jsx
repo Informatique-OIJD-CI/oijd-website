@@ -32,7 +32,7 @@ export default function Departments() {
   const head = (
     <div className="mx-auto flex w-full max-w-[1120px] flex-wrap items-end justify-between gap-x-12 gap-y-5 px-6">
       <h2 id="t-dep" className="flex flex-wrap items-baseline gap-4">
-        <span className="font-cond text-[96px] font-extrabold leading-[.8] text-feuille">14</span>
+        <span className="font-cond text-[96px] font-extrabold leading-[.8] text-feuille">{departements.length}</span>
         <span className="font-display text-[clamp(24px,2.6vw,34px)] font-bold leading-none tracking-[-0.035em]">départements</span>
       </h2>
       <div className="flex max-w-[30em] flex-col items-start gap-4">
@@ -46,14 +46,14 @@ export default function Departments() {
 
   const cards = (
     <div ref={track} className="flex w-max gap-4 px-6 [padding-inline:max(24px,calc((100vw-1120px)/2+24px))]" style={pinned ? { transform: `translateX(${-p * shift}px)` } : undefined}>
-      {departements.map((d) => (
+      {departements.filter((d) => d.texte).slice(0, 4).map((d) => (
         <article key={d.nom} className="group flex h-[280px] w-[340px] shrink-0 snap-start flex-col gap-3 rounded-[22px] bg-papier p-6 transition-colors duration-300 hover:bg-flamme-profonde hover:text-white">
           <h3 className="mb-auto font-display text-[22px] font-bold leading-tight tracking-tight">{d.nom}</h3>
           <p className="text-[14px] leading-normal text-ecorce group-hover:text-white">{d.texte}</p>
         </article>
       ))}
       <a href="#" className="group flex h-[280px] w-[280px] shrink-0 snap-start flex-col justify-between rounded-[22px] bg-foret p-6 text-white">
-        <span className="font-cond text-[64px] font-extrabold leading-none text-flamme">+10</span>
+        <span className="font-cond text-[64px] font-extrabold leading-none text-flamme">+{departements.length - Math.min(4, departements.filter((d) => d.texte).length)}</span>
         <span className="flex items-center justify-between font-display text-[18px] font-bold">Voir tous les départements <ArrowRight className="transition-transform group-hover:translate-x-1" /></span>
       </a>
     </div>

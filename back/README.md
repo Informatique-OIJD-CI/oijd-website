@@ -1,16 +1,106 @@
-# Backend OIJD (Java, Spring Boot)
+# Backend OIJD
 
-Dossier réservé à l'API. Le front l'appelle via `front/src/lib/api.js` :
+API REST de la plateforme OIJD (section Côte d'Ivoire) : **Java 21, Spring Boot 3.5, Maven, PostgreSQL**.
+
+## Lancer en local
+
+1. **Base PostgreSQL**, avec Docker :
+   ```bash
+   docker compose up -d
+   ```
+   Sans Docker : crée une base `oijd` avec un utilisateur `oijd` / mot de passe `oijd` (ou change les variables `DB_*`).
+2. **API** : ouvre le dossier `back/` dans IntelliJ et lance `OijdApiApplication`, ou en ligne de commande :
+   ```bash
+   mvn spring-boot:run
+   ```
+3. Au démarrage, **Flyway** crée les tables (`db/migration/V1__schema.sql`) et insère les contenus du site (`V2__donnees_initiales.sql`).
+
+L'API répond sur http://localhost:8080 ; la documentation interactive est sur **http://localhost:8080/swagger-ui.html**.
+
+Le front (`npm run dev`) redirige déjà `/api` vers le port 8080.
+
+## Variables d'environnement
+
+Voir `.env.example`. Les valeurs par défaut suffisent en local ; en production, il faut au minimum :
+
+| Variable | Rôle |
+|---|---|
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | connexion PostgreSQL |
+| `JWT_SECRET` | clé de signature des jetons, **32 caractères minimum**, à garder secrète |
+| `CORS_ORIGINES` | adresse(s) du front, séparées par des virgules |
+| `ADMIN_EMAIL`, `ADMIN_MOT_DE_PASSE` | premier compte administrateur, créé au démarrage s'il n'existe pas (mot de passe : 12 caractères minimum) |
+| `STOCKAGE_DOSSIER` | dossier des pièces jointes des candidatures (`./uploads` par défaut) |
+
+## Routes
+
+### Public
 
 | Méthode | Route | Usage |
 |---|---|---|
-| GET | `/api/actualites` | Actualités de l'accueil |
-| GET | `/api/appels` | Appels et opportunités |
-| GET | `/api/departements` | Les 14 départements |
-| GET | `/api/partenaires` | Partenaires |
-| GET | `/api/sections` | Pays et lieux du globe |
-| POST | `/api/candidatures` | Dépôt de candidature |
-| GET | `/api/candidatures/{numero}?email=` | Suivi de dossier |
-| POST | `/api/auth/login` | Connexion à l'espace membre |
+| GET | `/api/actualites` | actualités publiées, les plus récentes d'abord |
+| GET | `/api/actualites/{id}` | détail d'une actualité |
+| GET | `/api/appels?statut=OUVERT` | appels et opportunités (filtre facultatif) |
+| GET | `/api/appels/{id}` | détail d'un appel |
+| GET | `/api/departements` | les 14 départements, dans l'ordre |
+| GET | `/api/departements/{slug}` | un département (description, responsable, missions), par exemple `communication` |
+| GET | `/api/bureau` | bureau exécutif : présidence, vice-présidence, direction |
+| GET | `/api/partenaires` | partenaires (logos) |
+| GET | `/api/sections` | lieux du globe (même forme que `lieux` dans le front) |
+| POST | `/api/candidatures` | dépôt de candidature (multipart, voir ci-dessous) |
+| GET | `/api/candidatures/{numero}?email=` | suivi de dossier |
+| POST | `/api/auth/login` | connexion, renvoie un jeton JWT |
 
-En développement, le front redirige `/api` vers `http://localhost:8080`.
+### Connecté
+
+| Méthode | Route | Rôle | Usage |
+|---|---|---|---|
+| GET | `/api/auth/me` | tout compte | profil du compte connecté |
+| GET | `/api/admin/candidatures?statut=` | ADMIN | liste paginée des candidatures |
+| PATCH | `/api/admin/candidatures/{id}/statut` | ADMIN | changer le statut (`RECUE`, `EN_ETUDE`, `ACCEPTEE`, `REFUSEE`, `PAYEE`) |
+| GET | `/api/admin/candidatures/{id}/pieces/{cv\|lettre\|piece-identite}` | ADMIN | télécharger une pièce |
+
+Envoyer le jeton dans l'en-tête `Authorization: Bearer <jeton>`.
+
+## Candidature
+
+Formulaire `multipart/form-data` :
+
+- champs : `nom`, `prenoms`, `email`, `telephone` (obligatoires), `ville`, `departementId`, `motivation` ;
+- fichiers : `cv`, `lettre`, `pieceIdentite` (obligatoires, PDF, JPG ou PNG, 5 Mo maximum chacun ; le contenu réel du fichier est vérifié, pas seulement l'extension).
+
+La réponse contient le **numéro de dossier** (par exemple `OIJD-2026-K7P2QX`). Le suivi demande ce numéro **et** l'e-mail du dépôt, et ne renvoie que le statut. Une seule candidature en cours est acceptée par e-mail.
+
+Les pièces sont enregistrées hors du dossier public et ne sont téléchargeables que par un administrateur.
+
+## Erreurs
+
+Toutes les erreurs suivent le format ProblemDetail : `{ "status", "detail", "champs"? }`. `champs` liste les champs de formulaire invalides. Le client `front/src/lib/api.js` lit `detail` et `champs`.
+
+## Structure
+
+Organisation classique par couches : une requête traverse `controller` → `service` → `repository` → `entity`.
+
+```
+src/main/java/ci/oijd/api/
+  OijdApiApplication.java
+  controller/   points d'accès REST (aucune logique métier)
+  service/      logique métier, transactions, stockage des fichiers
+  repository/   accès à la base (Spring Data JPA)
+  entity/       tables de la base (JPA)
+  dto/          objets échangés avec le front (requêtes et réponses)
+  security/     JWT, filtre, règles d'accès, CORS
+  config/       réglages (AppProperties), pagination, Swagger, premier admin
+  exception/    exceptions métier et réponses d'erreur
+src/main/resources/
+  application.yml
+  db/migration/ scripts Flyway (ne jamais modifier un script déjà appliqué : en ajouter un nouveau)
+```
+
+## À venir
+
+- Espace membre : cotisations, profil, département.
+- Espace responsable de département.
+- Back-office : gestion des actualités, appels, départements et partenaires.
+- Envoi d'e-mails (accusé de dépôt, changement de statut).
+- Descriptions des départements Formation, Juridique, Suivi-évaluation, Logistique et Relations institutionnelles.
+- Photos des vice-présidents et directeurs (`membre_bureau.photo`).

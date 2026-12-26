@@ -1,0 +1,58 @@
+# Plateforme OIJD : site (nginx) + API Java + base PostgreSQL facultative.
+#
+#   Avec Supabase  : docker compose up --build
+#   Base locale    : docker compose --profile local up --build
+#                    (et DB_URL=jdbc:postgresql://db:5432/oijd dans back/.env)
+#
+# Site : http://localhost:8081   API : http://localhost:8080/swagger-ui.html
+
+services:
+  back:
+    build: ./back
+    container_name: oijd-back
+    env_file:
+      - path: ./back/.env
+        required: false
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false   # la base locale n'existe qu'avec --profile local
+    environment:
+      STOCKAGE_DOSSIER: /app/uploads
+    ports:
+      - "8080:8080"
+    volumes:
+      - oijd-uploads:/app/uploads
+    restart: unless-stopped
+
+  front:
+    build: ./front
+    container_name: oijd-front
+    depends_on:
+      - back
+    ports:
+      - "8081:80"
+    restart: unless-stopped
+
+  db:
+    image: postgres:16
+    container_name: oijd-db
+    profiles: ["local"]
+    environment:
+      POSTGRES_DB: oijd
+      POSTGRES_USER: oijd
+      POSTGRES_PASSWORD: oijd
+    ports:
+      - "5433:5432"
+    volumes:
+      - oijd-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oijd -d oijd"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  oijd-uploads:
+  oijd-db:
