@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { departements } from '../data/content.js';
+import { departements as departementsLocaux } from '../data/content.js';
+import { api } from '../lib/api.js';
+import useApi from '../hooks/useApi.js';
 import { ArrowRight } from '../components/Arrow.jsx';
 import useScrollProgress from '../hooks/useScrollProgress.js';
 import useReducedMotion from '../hooks/useReducedMotion.js';
@@ -10,6 +12,7 @@ import useReducedMotion from '../hooks/useReducedMotion.js';
  * Avec le mouvement réduit, ou sur petit écran, la rangée se fait défiler au doigt.
  */
 export default function Departments() {
+  const departements = useApi('departements', api.departements, departementsLocaux);
   const section = useRef(null);
   const track = useRef(null);
   const reduce = useReducedMotion();
@@ -27,7 +30,7 @@ export default function Departments() {
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, []);
+  }, [departements]); // remesurer quand la liste arrive de l'API
 
   const head = (
     <div className="mx-auto flex w-full max-w-[1120px] flex-wrap items-end justify-between gap-x-12 gap-y-5 px-6">

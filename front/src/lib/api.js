@@ -1,9 +1,11 @@
 /**
  * Client HTTP vers le backend Java (Spring Boot).
- * L'URL de base vient de VITE_API_URL (voir .env.example). En développement,
- * Vite redirige /api vers http://localhost:8080 (voir vite.config.js).
+ * Adresse de l'API : voir BASE_URL ci-dessous.
  */
-const BASE_URL = import.meta.env.VITE_API_URL ?? '/api';
+// Production (Vercel) : l'API Java hébergée sur Render. Développement : /api, relayé par Vite.
+// Une variable VITE_API_URL (fichier .env ou réglages Vercel) remplace ces valeurs.
+const API_PRODUCTION = 'https://oijd-api.onrender.com/api';
+const BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? API_PRODUCTION : '/api');
 
 async function request(path, { method = 'GET', body, token } = {}) {
   const multipart = body instanceof FormData;

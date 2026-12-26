@@ -10,7 +10,20 @@ npm run dev     # développement sur http://localhost:5173
 npm run build   # production dans dist/
 ```
 
-Copier `.env.example` en `.env` pour régler `VITE_API_URL` (en développement, `/api` est redirigé vers `http://localhost:8080`).
+## API
+
+Le site lit ses contenus dans l'API Java :
+
+| Environnement | Adresse de l'API | Où |
+|---|---|---|
+| Développement | `/api`, redirigé vers `http://localhost:8080` | `vite.config.js` |
+| Production (Vercel) | `https://oijd-api.onrender.com/api` | `src/lib/api.js` (valeur par défaut) |
+
+Partenaires, actualités, départements et lieux du globe passent par `useApi` (`src/hooks/useApi.js`) : le site affiche d'abord les données de `src/data/content.js`, puis celles de l'API dès qu'elle répond. Si l'API est lente à se réveiller (offre gratuite de Render) ou indisponible, la page reste complète.
+
+Une variable `VITE_API_URL` (fichier `.env` ou réglages Vercel) remplace ces adresses.
+
+`vercel.json` renvoie toutes les adresses du site vers `index.html`, pour que les pages comme `/appels` fonctionnent aussi quand on les recharge.
 
 ## Charte graphique
 

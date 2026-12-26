@@ -1,8 +1,11 @@
 import { useRef, useState } from 'react';
 import Globe from '../components/Globe.jsx';
-import { lieux } from '../data/content.js';
+import { lieux as lieuxLocaux } from '../data/content.js';
+import { api } from '../lib/api.js';
+import useApi from '../hooks/useApi.js';
 
 export default function ActionZone() {
+  const lieux = useApi('sections', api.sections, lieuxLocaux);
   const [actif, setActif] = useState(0);
   const globe = useRef(null);
   const choisir = (i) => { setActif(i); globe.current?.focus(i); };

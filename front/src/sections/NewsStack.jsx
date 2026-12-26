@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { actualites } from '../data/content.js';
+import { actualites as actualitesLocaux } from '../data/content.js';
+import { api } from '../lib/api.js';
+import useApi from '../hooks/useApi.js';
 import Photo from '../components/Photo.jsx';
 import { ArrowRight } from '../components/Arrow.jsx';
 import useReducedMotion from '../hooks/useReducedMotion.js';
@@ -21,6 +23,7 @@ const RETRAIT = 0.05; // une carte recouverte rétrécit de 5 % par carte posée
  * la suivante vient la recouvrir et la carte du dessous recule légèrement.
  */
 export default function NewsStack() {
+  const actualites = useApi('actualites', api.actualites, actualitesLocaux);
   const reduce = useReducedMotion();
   const cards = useRef([]);
 

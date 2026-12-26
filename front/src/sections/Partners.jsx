@@ -1,5 +1,7 @@
 import { Fragment } from 'react';
-import { partenaires } from '../data/content.js';
+import { partenaires as partenairesLocaux } from '../data/content.js';
+import { api } from '../lib/api.js';
+import useApi from '../hooks/useApi.js';
 
 /**
  * Partenaires présentés comme un dock : chaque logo a sa tuile, qui se soulève
@@ -7,6 +9,7 @@ import { partenaires } from '../data/content.js';
  * de la société civile.
  */
 export default function Partners() {
+  const partenaires = useApi('partenaires', api.partenaires, partenairesLocaux);
   return (
     <section aria-labelledby="t-part" className="bg-papier px-6 pb-16 pt-14 text-foret">
       <div className="mx-auto flex max-w-[1120px] flex-col items-center gap-7 text-center">
