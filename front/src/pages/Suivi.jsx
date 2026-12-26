@@ -62,7 +62,7 @@ export default function Suivi() {
             ) : (
               <ol className="m-0 grid list-none gap-3 p-0 sm:grid-cols-4">
                 {etapes.map(([s, l], i) => (
-                  <li key={s} className={`rounded-[12px] px-3 py-3 text-[13px] font-semibold ${i <= rang ? 'bg-feuille text-white' : 'bg-papier text-mousse'}`}>
+                  <li key={s} className={`rounded-[12px] px-3 py-3 text-[13px] font-semibold ${i <= rang ? 'bg-flamme-texte text-white' : 'bg-[#F4EFEA] text-ecorce'}`}>
                     <span className="mr-1.5 tabular-nums">{i + 1}.</span>{l}
                   </li>
                 ))}

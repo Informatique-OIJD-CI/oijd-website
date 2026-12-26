@@ -1,7 +1,12 @@
 @import "tailwindcss";
 
 /* Charte graphique OIJD : couleurs tirées du logo (flamme, braise, feuille). */
+/* Écriture manuscrite du titre d'accueil (Allison, licence SIL OFL), servie par le site */
+@font-face { font-family: "Allison"; src: url("/fonts/allison-latin.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
 @theme {
+  --color-nuit: #1C1916; /* panneaux sombres, noir chaud plutôt que vert */
+  --font-script: "Allison", cursive;
   --color-flamme: #FD6F00;
   --color-flamme-profonde: #E05C00; /* aplats orange avec texte blanc en grand */
   --color-flamme-texte: #C25400;    /* petits textes ou boutons blancs sur orange */
@@ -114,3 +119,41 @@
 .dock-tip { opacity: 0; transform: translate(-50%, 4px); transition: opacity .2s, transform .25s; }
 .dock-tile:hover .dock-tip, .dock-tile:focus-visible .dock-tip { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { .dock-tile, .dock-tile:hover { transition: none; transform: none; } }
+
+/* Accueil : « OIJD » monte, puis « Jeunesse diplomatique » s'écrit de gauche à droite */
+.hero-mot { animation: hero-mot 1s cubic-bezier(.2,.8,.2,1) both .15s; }
+.hero-script { animation: hero-script 2.2s cubic-bezier(.45,.05,.25,1) both .7s; }
+.hero-bas { animation: hero-bas .9s cubic-bezier(.2,.8,.2,1) both 1.6s; }
+@keyframes hero-mot { from { opacity: 0; transform: translateY(18%); } }
+@keyframes hero-script { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
+@keyframes hero-bas { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .hero-mot, .hero-script, .hero-bas { animation: none; } }
+
+/* Barre de navigation claire */
+.nav-clair {
+  background: rgba(255,255,255,.82);
+  border: 1px solid rgba(14,34,18,.08);
+  box-shadow: 0 10px 30px -18px rgba(14,34,18,.35);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+}
+@media (prefers-reduced-transparency: reduce) { .nav-clair { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* Fond des sections claires : blanc uni */
+.grille { background: #fff; }
+
+/* Carrousel des départements : la nouvelle carte glisse depuis la droite */
+.dep-entree { animation: dep-entree .55s cubic-bezier(.2,.8,.2,1); }
+@keyframes dep-entree { from { opacity: 0; transform: translateX(28px); } }
+@media (prefers-reduced-motion: reduce) { .dep-entree { animation: none; } }
+
+/* Étapes d'adhésion : la vague se trace, puis chaque étape apparaît à son tour */
+.vague { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.vague-vue .vague { stroke-dashoffset: 0; transition: stroke-dashoffset 1.8s cubic-bezier(.65,0,.35,1); }
+.vague-etape { opacity: 0; }
+.vague-vue .vague-etape { opacity: 1; transition: opacity .6s ease calc(.35s + var(--i, 0) * .35s); }
+@media (prefers-reduced-motion: reduce) {
+  .vague { stroke-dashoffset: 0; }
+  .vague-etape { opacity: 1; }
+  .vague-vue .vague, .vague-vue .vague-etape { transition: none; }
+}

@@ -61,6 +61,9 @@ public class DepartementService {
         d.setDescription(r.description());
         d.setResponsable(r.responsable());
         d.setResponsableFonction(r.responsableFonction());
+        d.setResponsableBio(vide(r.responsableBio()));
+        d.setResponsableLinkedin(vide(r.responsableLinkedin()));
+        d.setResponsablePhoto(r.responsablePhoto() == null || r.responsablePhoto().isBlank() ? null : r.responsablePhoto());
         d.getMissions().clear();
         if (r.missions() != null) d.getMissions().addAll(r.missions());
         d.setOrdre(r.ordre());
@@ -70,5 +73,9 @@ public class DepartementService {
     public DepartementDto detail(String slug) {
         return departementRepository.findBySlug(slug).map(DepartementDto::from)
                 .orElseThrow(() -> new RessourceIntrouvableException("Département introuvable."));
+    }
+
+    private static String vide(String v) {
+        return v == null || v.isBlank() ? null : v.trim();
     }
 }

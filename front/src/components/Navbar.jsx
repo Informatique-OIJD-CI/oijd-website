@@ -1,55 +1,48 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useSession } from '../lib/session.jsx';
-import { navLinks, navMenus } from '../data/content.js';
+import { navMenus } from '../data/content.js';
+
+// Trois entrées seulement : deux menus déroulants et les appels
+const liens = [
+  { id: 'organisation', label: "L'organisation", menu: true },
+  { id: 'actualites', label: 'Actualités', menu: true },
+  { id: 'appels', label: 'Appels', to: '/appels' },
+];
 
 /**
- * Barre en pastille de verre, identique à la maquette.
- * - Au-delà de 140 px de défilement : réduite au logo et au lien Accueil.
- * - En descendant : se cache. En remontant ou dès que le défilement s'arrête : réapparaît.
+ * Barre claire et légère, en pastille blanche : logo, trois entrées, espace membre et « Nous rejoindre ».
+ * Se cache en descendant, revient en remontant ou dès que le défilement s'arrête.
  */
 export default function Navbar() {
   const { session } = useSession();
   const espace = session ? { to: session.utilisateur.role === 'ADMIN' ? '/admin' : '/espace', label: 'Mon espace' } : { to: '/connexion', label: 'Espace membre' };
-  const [scrolled, setScrolled] = useState(false);
-  const [compact, setCompact] = useState(false);
-  // Barre réduite dépliée temporairement par le bouton « + » (survol, clic ou clavier)
-  const [deplie, setDeplie] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [intro, setIntro] = useState(false);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState('accueil');
-  const [hover, setHover] = useState(null);
   const [menu, setMenu] = useState(null);
   const menuTimer = useRef();
-  const [mark, setMark] = useState({ left: 0, width: 0, visible: false });
-  const linkRefs = useRef({});
-  const navRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
   const lastY = useRef(0);
   const pause = useRef();
 
-  // Fin de l'ouverture de l'accueil (agrandissement de la photo). Avant ce point,
-  // la barre reste cachée ; ensuite, tous les seuils se comptent à partir de là.
+  // Pendant l'ouverture de l'accueil (photo qui s'agrandit), la barre reste cachée.
   const introEnd = () => {
     if (location.pathname !== '/') return 0;
     const el = document.getElementById('top');
     if (!el || el.offsetHeight <= window.innerHeight * 1.2) return 0;
-    return el.offsetTop + (el.offsetHeight - window.innerHeight) * 0.85;
+    return el.offsetTop + (el.offsetHeight - window.innerHeight) * 0.8;
   };
 
   useEffect(() => {
     const onScroll = () => {
+      setIntro(window.scrollY < introEnd());
       const y = window.scrollY - introEnd();
-      const down = window.scrollY > lastY.current + 2;
-      const up = window.scrollY < lastY.current - 2;
-      lastY.current = window.scrollY;
+      const down = y > lastY.current + 2;
+      const up = y < lastY.current - 2;
+      lastY.current = y;
       clearTimeout(pause.current);
-      if (y < 0) { setIntro(true); setScrolled(false); setCompact(false); return; }
-      setIntro(false);
-      setScrolled(y > 10);
-      setCompact(y > 140);
       if (down && y > 320) setHidden(true);
       if (up || y <= 320) setHidden(false);
       pause.current = setTimeout(() => setHidden(false), 260);
@@ -57,55 +50,19 @@ export default function Navbar() {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      clearTimeout(pause.current);
-    };
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); clearTimeout(pause.current); };
   }, [location.pathname]);
 
-  // Section visible à l'écran : met à jour le lien actif (page d'accueil seulement).
-  useEffect(() => {
-    if (location.pathname !== '/') { setActive(location.pathname === '/appels' ? 'appels' : ''); return; }
-    const ids = navLinks.filter((l) => l.hash).map((l) => l.hash);
-    const onScroll = () => {
-      const line = window.innerHeight * 0.35;
-      let current = 'top';
-      ids.forEach((id) => {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= line) current = id;
-      });
-      const link = navLinks.find((l) => l.hash === current);
-      if (link) setActive(link.id);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [location.pathname]);
+  useEffect(() => { setOpen(false); setMenu(null); }, [location.pathname]);
 
-  // Le trait orange glisse sous le lien survolé, sinon sous le lien actif.
-  useLayoutEffect(() => {
-    const id = hover ?? active;
-    const el = linkRefs.current[id];
-    const nav = navRef.current;
-    if (!el || !nav) { setMark((m) => ({ ...m, visible: false })); return; }
-    const a = el.getBoundingClientRect(), b = nav.getBoundingClientRect();
-    setMark({ left: a.left - b.left + 12, width: a.width - 24, visible: true });
-  }, [hover, active, compact, open, deplie]);
-
-  const go = (e, l) => {
-    setActive(l.id);
-    if (!l.hash) return;
+  // Liens vers une section de l'accueil (#zone, #adhesion, #faq)
+  const go = (e, hash) => {
     e.preventDefault();
     setOpen(false);
-    const scroll = () => {
-      if (l.hash === 'top') window.scrollTo({ top: introEnd() + 2, behavior: 'smooth' });
-      else document.getElementById(l.hash)?.scrollIntoView({ behavior: 'smooth' });
-    };
-    if (location.pathname !== '/') { navigate('/'); setTimeout(scroll, 60); } else scroll();
+    const scroll = () => document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
+    if (location.pathname !== '/') { navigate('/'); setTimeout(scroll, 80); } else scroll();
   };
 
-  // Menus déroulants : s'ouvrent au survol ou au clavier, se ferment en sortant ou avec Échap.
   const openMenu = (id) => { clearTimeout(menuTimer.current); setMenu(navMenus[id] ? id : null); };
   const closeMenu = (delay = 140) => { clearTimeout(menuTimer.current); menuTimer.current = setTimeout(() => setMenu(null), delay); };
   useEffect(() => {
@@ -113,103 +70,82 @@ export default function Navbar() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
-  useEffect(() => { if (hidden || intro || (compact && !deplie)) setMenu(null); }, [hidden, intro, compact, deplie]);
-  useEffect(() => { if (!compact || hidden) setDeplie(false); }, [compact, hidden]);
+  useEffect(() => { if (hidden || intro) setMenu(null); }, [hidden, intro]);
 
-  const small = compact && !open && !deplie;
+  const actif = (l) => (l.to ? location.pathname.startsWith(l.to) : location.pathname.startsWith(`/${l.id}`));
 
   return (
-    <header
-      onMouseLeave={() => setDeplie(false)}
-      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDeplie(false); }}
-      className={`fixed inset-x-0 top-0 z-50 px-6 transition-[transform,opacity,padding] duration-[400ms] ease-[cubic-bezier(.2,.8,.2,1)] ${scrolled ? 'is-scrolled pt-2.5' : 'pt-5'} ${(hidden || intro) && !open ? 'pointer-events-none -translate-y-[130%] opacity-0' : ''}`}>
-      <div className={`nav-glass mx-auto flex items-center justify-between gap-3 rounded-[14px] py-1.5 pl-2 pr-1.5 ${small ? 'max-w-[280px]' : 'max-w-[1120px]'}`}>
-        <Link to="/" aria-label="OIJD, section Côte d'Ivoire, accueil" className="flex shrink-0 items-center gap-2.5 pr-1.5">
-          <span className="flex size-10 items-center justify-center rounded-[10px] bg-white">
+    <header className={`fixed inset-x-0 top-0 z-50 px-[22px] pt-[22px] transition-[transform,opacity] duration-[400ms] ease-[cubic-bezier(.2,.8,.2,1)] ${(hidden || intro) && !open ? 'pointer-events-none -translate-y-[130%] opacity-0' : ''}`}>
+      <div className="nav-clair mx-auto flex max-w-[1120px] items-center justify-between gap-3 rounded-[14px] py-1.5 pl-3 pr-1.5 text-foret">
+        <Link to="/" aria-label="OIJD, section Côte d'Ivoire, accueil" className="flex shrink-0 items-center gap-2.5 pr-1">
+          <span className="flex size-10 items-center justify-center rounded-[10px] border border-foret/10 bg-white">
             <img src="/images/emblem-oijd.png" alt="" className="w-7" />
           </span>
-          {!small && (
-            <span className="flex flex-col leading-tight">
-              <span className="font-display text-base font-extrabold tracking-tight">OIJD</span>
-              <span className="whitespace-nowrap text-[9.7px] font-medium text-brume-claire">Section Côte d'Ivoire</span>
-            </span>
-          )}
+          <span className="flex flex-col leading-tight">
+            <span className="font-display text-base font-extrabold tracking-tight">OIJD</span>
+            <span className="whitespace-nowrap text-[11px] font-medium text-ecorce">Section Côte d'Ivoire</span>
+          </span>
         </Link>
 
-        {small ? (
-          <div className="flex items-center gap-1">
-            <a href="/" onClick={(e) => go(e, navLinks[0])} className="nav-link px-4 text-[13px] font-semibold text-white" aria-current="page">
-              Accueil<span className="nav-mark" aria-hidden="true" />
-            </a>
+        <nav aria-label="Navigation principale" className="hidden items-center gap-0.5 min-[900px]:flex" onMouseLeave={() => closeMenu()}>
+          {liens.map((l) => l.menu ? (
             <button
+              key={l.id}
               type="button"
-              aria-label="Afficher tout le menu"
-              aria-expanded="false"
-              onMouseEnter={() => setDeplie(true)}
-              onClick={() => setDeplie(true)}
-              className="flex size-9 items-center justify-center rounded-[10px] border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
+              onMouseEnter={() => openMenu(l.id)}
+              onFocus={() => openMenu(l.id)}
+              onClick={() => setMenu((m) => (m === l.id ? null : l.id))}
+              aria-expanded={menu === l.id}
+              aria-controls={`menu-${l.id}`}
+              className={`flex items-center gap-1.5 rounded-[10px] px-3.5 py-2 text-[14px] font-medium transition-colors hover:bg-foret/5 ${actif(l) ? 'text-foret' : 'text-foret/75'}`}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              {l.label}<Chevron />
             </button>
-          </div>
-        ) : (
-          <>
-            <nav ref={navRef} aria-label="Navigation principale" className="relative hidden items-center min-[1100px]:flex" onMouseLeave={() => { setHover(null); closeMenu(); }}>
-              {navLinks.map((l) => (
-                <a
-                  key={l.id}
-                  ref={(el) => { linkRefs.current[l.id] = el; }}
-                  href={l.hash ? (l.hash === 'top' ? '/' : `/#${l.hash}`) : l.to}
-                  onClick={(e) => { if (!l.hash) { e.preventDefault(); setActive(l.id); navigate(l.to); } else go(e, l); }}
-                  onMouseEnter={() => { setHover(l.id); openMenu(l.id); }}
-                  onFocus={() => { setHover(l.id); openMenu(l.id); }}
-                  aria-expanded={l.menu ? menu === l.id : undefined}
-                  aria-controls={l.menu ? `menu-${l.id}` : undefined}
-                  onBlur={() => setHover(null)}
-                  aria-current={active === l.id ? 'page' : undefined}
-                  className="nav-link"
-                >
-                  {l.label}
-                  {l.menu && <Chevron />}
-                </a>
-              ))}
-              <span aria-hidden="true" className="nav-slider" style={{ transform: `translateX(${mark.left}px)`, width: mark.width, opacity: mark.visible ? 1 : 0 }} />
-            </nav>
-            <div className="flex items-center gap-1">
-              <button type="button" aria-label="Langue : français" className="nav-link hidden text-[11.4px] font-semibold text-white min-[1100px]:flex">
-                FR <Chevron />
-              </button>
-              <Link to={espace.to} className="nav-link hidden text-[11.4px] font-semibold text-white min-[1100px]:flex">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" /></svg>
-                {espace.label}
-              </Link>
-              <Link to="/candidature" className="group flex items-center gap-2 whitespace-nowrap rounded-[10px] bg-flamme-texte px-4 py-2.5 text-[11.9px] font-bold text-white transition-colors hover:bg-[#A84800]">
-                Nous rejoindre
-                <svg className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
-              </Link>
-              <button
-                type="button"
-                aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
-                aria-expanded={open}
-                onClick={() => setOpen((v) => !v)}
-                className="flex size-10 items-center justify-center rounded-[10px] border border-white/20 bg-white/10 min-[1100px]:hidden"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d={open ? 'M6 6l12 12M18 6L6 18' : 'M5 9h14M5 15h14'} /></svg>
-              </button>
-            </div>
-          </>
-        )}
+          ) : (
+            <Link
+              key={l.id}
+              to={l.to}
+              onMouseEnter={() => closeMenu(0)}
+              aria-current={actif(l) ? 'page' : undefined}
+              className={`rounded-[10px] px-3.5 py-2 text-[14px] font-medium transition-colors hover:bg-foret/5 ${actif(l) ? 'text-foret' : 'text-foret/75'}`}
+            >
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-1.5">
+          <Link to={espace.to} aria-label={espace.label} title={espace.label} className="flex size-9 items-center justify-center rounded-full border border-foret/10 bg-white text-foret/80 transition-colors hover:border-flamme-texte hover:bg-flamme-texte hover:text-white">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+          </Link>
+          <Link to="/candidature" className="group hidden items-center gap-2 whitespace-nowrap rounded-[10px] bg-flamme-texte px-4 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-[#A84800] min-[480px]:flex">
+            Nous rejoindre
+            <svg className="transition-transform group-hover:translate-x-0.5" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </Link>
+          <button
+            type="button"
+            aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            className="flex size-9 items-center justify-center rounded-[10px] text-foret hover:bg-foret/5 min-[900px]:hidden"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><path d={open ? 'M6 6l12 12M18 6L6 18' : 'M5 9h14M5 15h14'} /></svg>
+          </button>
+        </div>
       </div>
 
-      {/* Panneaux déroulants (grand écran) */}
-      {!small && Object.entries(navMenus).map(([id, m]) => (
-        <MegaMenu key={id} id={id} m={m} isOpen={menu === id} onEnter={() => openMenu(id)} onLeave={() => closeMenu()} onPick={(e, l) => { setMenu(null); if (l.hash) go(e, { id, hash: l.hash }); else { e.preventDefault(); navigate(l.to); } }} />
+      {Object.entries(navMenus).map(([id, m]) => (
+        <MegaMenu key={id} id={id} m={m} isOpen={menu === id} onEnter={() => openMenu(id)} onLeave={() => closeMenu()} onPick={(e, l) => { setMenu(null); if (l.hash) go(e, l.hash); else { e.preventDefault(); navigate(l.to); } }} />
       ))}
 
       {open && (
-        <nav aria-label="Menu mobile" className="nav-menu mx-auto mt-2.5 max-w-[520px] rounded-[16px] p-2 min-[1100px]:hidden">
-          {[...navLinks, { id: 'membre', label: espace.label, to: espace.to }].map((l) => (
-            <a key={l.id} href={l.hash ? `/#${l.hash}` : l.to} onClick={(e) => { if (l.hash) go(e, l); else { e.preventDefault(); setOpen(false); navigate(l.to); } }} className="block rounded-[12px] px-5 py-3.5 text-[15px] font-semibold hover:bg-white/10">{l.label}</a>
+        <nav aria-label="Menu mobile" className="nav-clair mx-auto mt-2 max-w-[520px] rounded-[16px] p-2 text-foret min-[900px]:hidden">
+          {[
+            ...Object.values(navMenus).flatMap((m) => [...m.items, m.vedette]),
+            { titre: 'Nous rejoindre', to: '/candidature' },
+            { titre: espace.label, to: espace.to },
+          ].map((l) => (
+            <a key={l.titre} href={l.hash ? `/#${l.hash}` : l.to} onClick={(e) => { if (l.hash) go(e, l.hash); else { e.preventDefault(); setOpen(false); navigate(l.to); } }} className="block rounded-[12px] px-4 py-3 text-[15px] font-semibold hover:bg-foret/5">{l.titre}</a>
           ))}
         </nav>
       )}
@@ -223,7 +159,7 @@ function MegaMenu({ id, m, isOpen, onEnter, onLeave, onPick }) {
   return (
     <div
       id={`menu-${id}`}
-      className={`drop absolute inset-x-6 top-full mx-auto hidden max-w-[1120px] pt-2.5 min-[1100px]:block ${isOpen ? 'is-open' : ''}`}
+      className={`drop absolute inset-x-[22px] top-full mx-auto hidden max-w-[1120px] pt-2 min-[900px]:block ${isOpen ? 'is-open' : ''}`}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
     >

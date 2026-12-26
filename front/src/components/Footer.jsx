@@ -1,32 +1,41 @@
 import { Link } from 'react-router-dom';
+import { ArrowUpRight } from './Arrow.jsx';
 
+/** Pied de page en carte photo (les drapeaux de l'accueil), posée avec une marge sur le fond blanc. */
 export default function Footer() {
   return (
-    <footer id="contact" className="overflow-hidden bg-foret text-brume-claire">
-      <div className="mx-auto max-w-[1120px] px-6 pb-8 pt-14">
-        <div className="grid gap-10 [grid-template-columns:repeat(auto-fit,minmax(210px,1fr))]">
-          <div className="flex flex-col gap-4">
+    <footer id="contact" className="bg-white p-[9px]">
+      <div className="relative overflow-hidden rounded-[22px] text-white">
+        <img src="/images/hero-drapeaux.jpg" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-[50%_30%]" loading="lazy" />
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(18,14,10,.45)_0%,rgba(18,14,10,.82)_55%,rgba(18,14,10,.94)_100%)]" />
+
+        <div className="relative mx-auto max-w-[1120px] px-6 pb-8 pt-24">
+          <div className="grid gap-10 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
+            <div className="flex flex-col items-start gap-5">
+              <p className="m-0 font-display text-[clamp(24px,2.4vw,30px)] font-bold leading-[1.15] tracking-[-0.02em]">
+                Envie de vous engager ? Rejoignez la jeunesse diplomatique.
+              </p>
+              <Link to="/candidature" className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-flamme-texte px-5 py-3 text-[14px] font-bold text-white hover:bg-[#A84800]">
+                Nous rejoindre <ArrowUpRight className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+            </div>
+            <FooterCol title="L'organisation" links={[["Qui sommes-nous", '/organisation'], ['Départements', '/organisation/departements'], ['Actualités', '/actualites'], ['Appels et opportunités', '/appels']]} />
+            <FooterCol title="Démarches" links={[['Déposer une candidature', '/candidature'], ['Suivre mon dossier', '/suivi'], ['Espace membre', '/connexion']]} />
+            <div className="flex flex-col gap-3 text-[15px] text-white/80">
+              <strong className="mb-1 text-[13px] font-semibold text-white/60">Contact</strong>
+              <span>Abidjan, Côte d'Ivoire</span>
+              <a href="mailto:oijdciv@gmail.com" className="hover:text-white">oijdciv@gmail.com</a>
+              <a href="https://ci.linkedin.com/company/organisation-internationale-de-la-jeunesse-diplomatique-section-c%C3%B4te-d%E2%80%99ivoire" target="_blank" rel="noreferrer" className="hover:text-white">LinkedIn</a>
+            </div>
+          </div>
+
+          <div className="mt-20 flex flex-wrap items-center justify-between gap-4 pt-6 text-[13px] text-white/65">
             <span className="flex items-center gap-3">
-              <span className="flex size-[52px] items-center justify-center rounded-full bg-white"><img src="/images/emblem-oijd.png" alt="Emblème de l'OIJD" className="w-9" /></span>
-              <span className="flex flex-col leading-tight"><strong className="font-display text-xl font-extrabold text-white">OIJD</strong><span className="text-sm">Section Côte d'Ivoire</span></span>
+              <span className="flex size-9 items-center justify-center rounded-[9px] bg-white"><img src="/images/emblem-oijd.png" alt="" className="w-6" /></span>
+              © {new Date().getFullYear()} OIJD, Section Côte d'Ivoire
             </span>
-            <p className="max-w-[26em] text-[13.2px] leading-relaxed">Jeunesse, diplomatie et engagement pour un avenir responsable.</p>
+            <span className="flex gap-5"><a href="#" className="hover:text-white">Mentions légales</a><a href="#" className="hover:text-white">Confidentialité</a></span>
           </div>
-          <FooterCol title="L'organisation" links={[["Qui sommes-nous", '/#organisation'], ['Actualités', '/#actualites'], ['Appels et opportunités', '/appels']]} />
-          <FooterCol title="Démarches" links={[['Déposer une candidature', '/candidature'], ['Suivre mon dossier', '/suivi'], ['Espace membre', '/connexion']]} />
-          <div className="flex flex-col gap-3 text-[13.2px]">
-            <strong className="mb-1 font-semibold text-white">Contact</strong>
-            <span>Abidjan, Côte d'Ivoire</span>
-            <a href="mailto:oijdciv@gmail.com" className="hover:text-white">oijdciv@gmail.com</a>
-          </div>
-        </div>
-        <p aria-hidden="true" className="mt-16 whitespace-nowrap font-display text-[clamp(48px,7.92vw,109px)] font-extrabold leading-[.85] tracking-[-0.05em] text-[#16301B]">jeunesse diplomatique</p>
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 text-[11.9px] text-[#9AAA96]">
-          <span className="flex items-center gap-3">
-            <span className="flex h-1 w-12 overflow-hidden rounded-full"><span className="flex-1 bg-flamme" /><span className="flex-1 bg-white" /><span className="flex-1 bg-feuille" /></span>
-            © {new Date().getFullYear()} OIJD, Section Côte d'Ivoire
-          </span>
-          <span className="flex gap-5"><a href="#" className="hover:text-white">Mentions légales</a><a href="#" className="hover:text-white">Confidentialité</a></span>
         </div>
       </div>
     </footer>
@@ -35,8 +44,8 @@ export default function Footer() {
 
 function FooterCol({ title, links }) {
   return (
-    <nav aria-label={title} className="flex flex-col gap-3 text-[13.2px]">
-      <strong className="mb-1 font-semibold text-white">{title}</strong>
+    <nav aria-label={title} className="flex flex-col gap-3 text-[15px] text-white/80">
+      <strong className="mb-1 text-[13px] font-semibold text-white/60">{title}</strong>
       {links.map(([label, to]) => <Link key={label} to={to} className="hover:text-white">{label}</Link>)}
     </nav>
   );

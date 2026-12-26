@@ -73,20 +73,20 @@ export const actualites = [
 ];
 
 export const departements = [
-  { slug: 'communication', nom: 'Communication', texte: "Valoriser les actions de l'OIJD, animer les réseaux et donner une voix forte à la jeunesse diplomatique." },
-  { slug: 'administration', nom: 'Administration', texte: 'Assurer le fonctionnement quotidien, la coordination interne et le suivi administratif des activités.' },
-  { slug: 'ressources-humaines', nom: 'Ressources humaines', texte: 'Accompagner les membres, organiser le recrutement et veiller à la montée en compétences de chacun.' },
-  { slug: 'finances', nom: 'Finances', texte: 'Garantir une gestion rigoureuse et transparente des ressources, du budget et du financement des projets.' },
+  { slug: 'communication', nom: 'Communication', texte: "Valoriser les actions de l'OIJD, animer les réseaux et donner une voix forte à la jeunesse diplomatique.", responsable: "Jason Yao", responsableFonction: "Directeur du département Communication et Informatique", responsablePhoto: '/images/bureau/communication.jpg' },
+  { slug: 'administration', nom: 'Administration', texte: 'Assurer le fonctionnement quotidien, la coordination interne et le suivi administratif des activités.', responsable: "Motherson Fredy Abolou", responsableFonction: "1er Vice-Président, chargé de l'Administration et de la Coordination générale", responsablePhoto: '/images/bureau/administration.jpg' },
+  { slug: 'ressources-humaines', nom: 'Ressources humaines', texte: 'Accompagner les membres, organiser le recrutement et veiller à la montée en compétences de chacun.', responsable: "Ange Marie Christelle Kouassi Ahouamlan", responsableFonction: "Directrice des Ressources humaines", responsablePhoto: '/images/bureau/ressources-humaines.jpg' },
+  { slug: 'finances', nom: 'Finances', texte: 'Garantir une gestion rigoureuse et transparente des ressources, du budget et du financement des projets.', responsable: "Sidick Koné", responsableFonction: "Directeur financier" },
   // Descriptions à compléter pour les départements suivants
-  { slug: 'relations-exterieures', nom: 'Relations extérieures', texte: null },
-  { slug: 'projets-programmes', nom: 'Projets et programmes', texte: null },
+  { slug: 'relations-exterieures', nom: 'Relations extérieures', texte: "Représenter l'OIJD auprès des acteurs internationaux et porter son expansion au-delà des frontières nationales.", responsable: "Ange Mondezir Pehi Guelassemon", responsableFonction: "Directeur des Relations internationales et de l'Expansion", responsablePhoto: '/images/bureau/relations-exterieures.jpg' },
+  { slug: 'projets-programmes', nom: 'Projets et programmes', texte: "Concevoir, piloter et innover dans les projets et programmes portés par l'OIJD au service de la jeunesse diplomatique.", responsable: "Djoman Andrea Bally", responsableFonction: "Directrice du département Projet et Innovation diplomatique", responsablePhoto: '/images/bureau/projets-programmes.jpg' },
   { slug: 'formation', nom: 'Formation et renforcement des capacités', texte: null },
   { slug: 'juridique', nom: 'Juridique', texte: null },
-  { slug: 'protocole', nom: 'Protocole', texte: null },
+  { slug: 'protocole', nom: 'Protocole', texte: "Veiller au bon déroulement protocolaire des événements de l'OIJD et représenter l'organisation avec rigueur lors des rencontres officielles.", responsable: "Bryan Womblegnon", responsableFonction: "Directeur général du Protocole", responsablePhoto: '/images/bureau/protocole.jpg' },
   { slug: 'suivi-evaluation', nom: 'Suivi-évaluation', texte: null },
-  { slug: 'partenariat-cooperation', nom: 'Partenariat et coopération', texte: null },
+  { slug: 'partenariat-cooperation', nom: 'Partenariat et coopération', texte: "Développer et entretenir des partenariats stratégiques avec les institutions, ONG et organisations partenaires de l'OIJD.", responsable: "Tyrcianne Samira Touré", responsableFonction: "Directrice des Partenariats", responsablePhoto: '/images/bureau/partenariat-cooperation.jpg' },
   { slug: 'logistique', nom: 'Logistique', texte: null },
-  { slug: 'mobilisation-vie-associative', nom: 'Mobilisation et vie associative', texte: null },
+  { slug: 'mobilisation-vie-associative', nom: 'Mobilisation et vie associative', texte: "Renforcer le bien-être, l'inclusion et la cohésion de la vie associative au sein de l'OIJD.", responsable: "Eden Gloria Nantho Diomandé", responsableFonction: "3e Vice-Présidente, chargée du Bien-être, de l'Inclusion et de la Vie associative", responsablePhoto: '/images/bureau/mobilisation-vie-associative.jpg' },
   { slug: 'relations-institutionnelles', nom: 'Relations institutionnelles', texte: null },
 ];
 
@@ -105,4 +105,38 @@ export const faq = [
   { q: 'Comment payer ?', r: "Auprès du Trésorier, en espèces, par mobile money (Wave, Orange Money, MTN MoMo, Moov Money), par virement ou par chèque. Chaque paiement donne lieu à un reçu." },
   { q: 'Quand mon espace membre est-il activé ?', r: "Dès que le paiement de l'adhésion est enregistré. Vous recevez alors un lien d'activation pour choisir votre mot de passe." },
   { q: 'Puis-je changer de département ?', r: "Adressez votre demande au bureau exécutif de l'OIJD : la décision lui revient." },
+];
+
+// Appels publiés sur LinkedIn : affichés quand l'API ne répond pas (les vrais identifiants viennent de l'API).
+export const appelsSecours = [
+  {
+    "id": "recrutement-ressources-humaines",
+    "titre": "Recrutement : Direction des Ressources humaines",
+    "type": "CANDIDATURE",
+    "description": "Tu es organisé(e), dynamique et passionné(e) par la gestion des ressources humaines ? L'OIJD Section Côte d'Ivoire renforce sa Direction des Ressources humaines.\n\n4 postes sont à pourvoir.\n\nPostule en ligne ou envoie ta candidature à oijdciv@gmail.com. Rejoins-nous et contribue à bâtir une jeunesse engagée !",
+    "dateLimite": null,
+    "statut": "OUVERT",
+    "lien": "https://www.linkedin.com/feed/update/urn:li:activity:7539079666578518017",
+    "creeLe": "2026-12-19T09:00:00Z"
+  },
+  {
+    "id": "recrutement-finances",
+    "titre": "Recrutement : Direction des Finances",
+    "type": "CANDIDATURE",
+    "description": "Tu as le sens de la gestion, de l'organisation et des chiffres ? La Direction des Finances ouvre ses portes à de nouveaux talents pour renforcer ses équipes dans trois domaines : la mobilisation des ressources ; la comptabilité et le contrôle financier ; la trésorerie et le budget.\n\nRejoins une équipe dynamique et contribue au développement de l'OIJD.\n\nPostule en ligne ou par e-mail à oijdciv@gmail.com.",
+    "dateLimite": null,
+    "statut": "OUVERT",
+    "lien": "https://www.linkedin.com/feed/update/urn:li:activity:7536520049730162688",
+    "creeLe": "2026-12-12T10:00:00Z"
+  },
+  {
+    "id": "recrutement-cabinet-premier-vice-president",
+    "titre": "Recrutement : conseiller et assistante du 1er Vice-président",
+    "type": "CANDIDATURE",
+    "description": "L'OIJD recherche deux personnes motivées pour accompagner le 1er Vice-président dans ses activités : un conseiller et une assistante.\n\nTu es organisé(e), rigoureux(se), discret(ète) et doté(e) d'un bon sens de l'écoute ? Ces fonctions demandent de la disponibilité, un bon esprit d'analyse, de la communication et la capacité d'assurer un suivi efficace des activités.\n\nPostule en ligne ou par e-mail à oijdciv@gmail.com.",
+    "dateLimite": null,
+    "statut": "OUVERT",
+    "lien": "https://www.linkedin.com/feed/update/urn:li:activity:7536459767070859266",
+    "creeLe": "2026-12-12T09:00:00Z"
+  }
 ];

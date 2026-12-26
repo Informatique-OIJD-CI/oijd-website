@@ -41,8 +41,8 @@ const Globe = forwardRef(function Globe({ lieux, actif = 0 }, ref) {
       const W = c.width, R = W * 0.44, cx = W / 2, cy = W / 2;
       g.clearRect(0, 0, W, W);
       const grd = g.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
-      grd.addColorStop(0, '#1F4826');
-      grd.addColorStop(1, '#0B1C0E');
+      grd.addColorStop(0, '#2E2721');
+      grd.addColorStop(1, '#100E0C');
       g.fillStyle = grd;
       g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
       g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 2; g.stroke();
@@ -50,7 +50,7 @@ const Globe = forwardRef(function Globe({ lieux, actif = 0 }, ref) {
       for (const [la, lo] of pts.current) {
         const [x, y, z] = proj(la, lo);
         if (z < 0) continue;
-        g.fillStyle = `rgba(200,212,197,${(0.25 + 0.6 * z).toFixed(2)})`;
+        g.fillStyle = `rgba(232,222,210,${(0.25 + 0.6 * z).toFixed(2)})`;
         g.beginPath(); g.arc(cx + x * R, cy - y * R, 3.4, 0, Math.PI * 2); g.fill();
       }
 

@@ -42,7 +42,24 @@ app:
     secret: ${JWT_SECRET:dev-uniquement-changez-moi-0123456789abcdef}
     duree-minutes: ${JWT_DUREE_MINUTES:480}
   stockage:
+    # Dossier local (fournisseur « local ») : effacé à chaque redéploiement sur Render
     dossier: ${STOCKAGE_DOSSIER:./uploads}
+    # Fournisseur par défaut : local, supabase ou cloudflare
+    medias: ${STOCKAGE_MEDIAS:local}
+    pieces: ${STOCKAGE_PIECES:local}
+    supabase:
+      url: ${SUPABASE_URL:}
+      cle-service: ${SUPABASE_SERVICE_KEY:}
+      bucket-medias: ${SUPABASE_BUCKET_MEDIAS:medias}
+      bucket-pieces: ${SUPABASE_BUCKET_PIECES:candidatures}
+    cloudflare:
+      compte: ${R2_ACCOUNT_ID:}
+      cle-acces: ${R2_ACCESS_KEY_ID:}
+      cle-secrete: ${R2_SECRET_ACCESS_KEY:}
+      bucket-medias: ${R2_BUCKET_MEDIAS:oijd-medias}
+      bucket-pieces: ${R2_BUCKET_PIECES:oijd-candidatures}
+      # Adresse publique du bucket des images (domaine r2.dev ou domaine personnalisé)
+      url-publique: ${R2_PUBLIC_URL:}
   admin:
     # Compte administrateur créé au premier démarrage s'il n'existe pas encore.
     email: ${ADMIN_EMAIL:}

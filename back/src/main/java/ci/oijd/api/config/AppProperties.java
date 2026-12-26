@@ -9,6 +9,15 @@ import java.util.List;
 public record AppProperties(String frontUrl, Cors cors, Jwt jwt, Stockage stockage, Admin admin) {
     public record Cors(List<String> origines) {}
     public record Jwt(String secret, long dureeMinutes) {}
-    public record Stockage(String dossier) {}
+    /**
+     * Stockage des fichiers.
+     * medias : où vont les images publiques (local, supabase ou cloudflare).
+     * pieces : où vont les pièces des candidatures, toujours privées (local, supabase ou cloudflare).
+     */
+    public record Stockage(String dossier, String medias, String pieces, Supabase supabase, Cloudflare cloudflare) {}
+    /** Supabase Storage : un bucket public pour les images, un bucket privé pour les pièces. */
+    public record Supabase(String url, String cleService, String bucketMedias, String bucketPieces) {}
+    /** Cloudflare R2 : un bucket public (servi par urlPublique) pour les images, un bucket privé pour les pièces. */
+    public record Cloudflare(String compte, String cleAcces, String cleSecrete, String bucketMedias, String bucketPieces, String urlPublique) {}
     public record Admin(String email, String motDePasse) {}
 }

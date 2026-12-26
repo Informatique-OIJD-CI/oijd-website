@@ -68,7 +68,7 @@ export default function Candidature() {
             <p className="font-display text-[34px] font-bold tracking-[-0.02em] text-flamme-texte">{depot.numero}</p>
             <p className="text-[14px] text-ecorce">Notez-le : avec votre e-mail, il vous permet de suivre votre candidature.</p>
           </div>
-          <Link to={`/suivi?numero=${encodeURIComponent(depot.numero)}`} className="self-start rounded-[10px] bg-foret px-5 py-3 text-[13px] font-bold text-white">Suivre mon dossier</Link>
+          <Link to={`/suivi?numero=${encodeURIComponent(depot.numero)}`} className="self-start rounded-full bg-flamme-texte px-6 py-3 text-[14px] font-bold text-white hover:bg-[#A84800]">Suivre mon dossier</Link>
         </PageCorps>
       </>
     );
@@ -87,7 +87,7 @@ export default function Candidature() {
               <p className="font-display text-[20px] font-bold">Aucun recrutement n'est ouvert pour le moment.</p>
               <p className="text-[14px] leading-relaxed text-ecorce">Les prochaines campagnes seront annoncées dans « Appels & opportunités » et sur la page LinkedIn de l'OIJD.</p>
               <div className="flex flex-wrap gap-3">
-                <Link to="/appels" className="rounded-[10px] bg-foret px-5 py-3 text-[13px] font-bold text-white">Voir les appels</Link>
+                <Link to="/appels" className="rounded-full bg-flamme-texte px-6 py-3 text-[14px] font-bold text-white hover:bg-[#A84800]">Voir les appels</Link>
                 <a href="https://www.linkedin.com/company/organisation-internationale-de-la-jeunesse-diplomatique-section-c%C3%B4te-d%E2%80%99ivoire/" target="_blank" rel="noopener noreferrer" className="rounded-[10px] border-[1.5px] border-foret px-5 py-3 text-[13px] font-bold">Suivre l'OIJD sur LinkedIn</a>
               </div>
             </div>

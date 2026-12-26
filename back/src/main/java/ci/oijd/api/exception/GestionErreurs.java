@@ -27,6 +27,11 @@ public class GestionErreurs {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
+    @ExceptionHandler(StockageIndisponibleException.class)
+    ProblemDetail stockage(StockageIndisponibleException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ProblemDetail champsInvalides(MethodArgumentNotValidException e) {
         Map<String, String> champs = new LinkedHashMap<>();

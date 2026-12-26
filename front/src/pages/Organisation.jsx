@@ -66,10 +66,10 @@ export default function Organisation() {
                     <li key={m.id} className="flex items-center gap-4 rounded-[18px] bg-white p-4">
                       {m.photo
                         ? <img src={m.photo} alt="" className="size-16 shrink-0 rounded-full object-cover object-top" loading="lazy" />
-                        : <span aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-full bg-foret font-display text-[18px] font-bold text-white">{initiales(m.nom)}</span>}
+                        : <span aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-full bg-[#FFE9D6] font-display text-[18px] font-bold text-flamme-texte">{initiales(m.nom)}</span>}
                       <div className="flex min-w-0 flex-col">
                         <p className="font-display text-[16px] font-bold leading-tight">{m.nom}</p>
-                        <p className="text-[13px] font-semibold text-feuille-texte">{m.titre}</p>
+                        <p className="text-[13px] font-semibold text-flamme-texte">{m.titre}</p>
                         {m.attributions && <p className="mt-1 text-[12.5px] leading-snug text-ecorce">{m.attributions}</p>}
                       </div>
                     </li>

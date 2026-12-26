@@ -12,5 +12,8 @@ public record DepartementRequest(
         String description,
         @Size(max = 255) String responsable,
         @Size(max = 255) String responsableFonction,
+        @Size(max = 500) String responsablePhoto,
+        @Size(max = 4000, message = "Biographie : 4 000 caractères au maximum.") String responsableBio,
+        @Size(max = 500) @Pattern(regexp = "^$|https://([a-z]{2,3}\\.)?linkedin\\.com/.*", message = "Lien LinkedIn : une adresse https://www.linkedin.com/…") String responsableLinkedin,
         @Size(max = 10, message = "10 missions au maximum.") List<@NotBlank @Size(max = 255) String> missions,
         int ordre) {}

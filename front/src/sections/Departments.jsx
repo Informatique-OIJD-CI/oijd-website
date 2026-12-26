@@ -1,77 +1,150 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { departements as departementsLocaux } from '../data/content.js';
 import { api } from '../lib/api.js';
 import useApi from '../hooks/useApi.js';
 import { ArrowRight } from '../components/Arrow.jsx';
-import useScrollProgress from '../hooks/useScrollProgress.js';
-import useReducedMotion from '../hooks/useReducedMotion.js';
+
+function initiales(nom = '') {
+  return nom.split(/[\s-]+/).filter(Boolean).slice(0, 2).map((m) => m[0]).join('').toUpperCase();
+}
+
+/** Photo du responsable ; à défaut, ses initiales sur fond orange pâle. */
+function Photo({ d, alt = '', taille = 'text-[15px]' }) {
+  if (d.responsablePhoto) return <img src={d.responsablePhoto} alt={alt} className="h-full w-full object-cover" loading="lazy" />;
+  return (
+    <span aria-hidden="true" className={`flex h-full w-full items-center justify-center bg-[#FFE9D6] font-display font-bold text-flamme-texte ${taille}`}>
+      {initiales(d.responsable || d.nom)}
+    </span>
+  );
+}
+
+/** Vignette d'un département voisin : photo dans un cadre blanc, plus petite en s'éloignant du centre. */
+function Vignette({ d, loin, onClick }) {
+  // Au survol, la vignette passe au premier plan après un court instant (évite les changements en passant la souris)
+  const timer = useRef();
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      onMouseEnter={() => { timer.current = setTimeout(onClick, 160); }}
+      onMouseLeave={() => clearTimeout(timer.current)}
+      aria-label={`${d.nom}${d.responsable ? `, ${d.responsable}` : ''}`}
+      className={`shrink-0 overflow-hidden bg-white shadow-[0_18px_40px_-20px_rgba(28,25,22,.45)] transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${loin ? 'h-[150px] w-[66px] rounded-[16px] p-[5px]' : 'h-[250px] w-[112px] rounded-[20px] p-[6px]'}`}
+    >
+      <span className={`block h-full w-full overflow-hidden ${loin ? 'rounded-[11px]' : 'rounded-[14px]'}`}><Photo d={d} /></span>
+    </button>
+  );
+}
 
 /**
- * Départements en défilement horizontal : la section se fige et les cartes
- * glissent de droite à gauche pendant qu'on fait défiler la page.
- * Avec le mouvement réduit, ou sur petit écran, la rangée se fait défiler au doigt.
+ * Départements en carrousel, sur le modèle de Calendly : une grande carte au centre
+ * (le département et sa description à gauche, la photo du responsable à droite avec son nom posé dessus),
+ * deux vignettes de chaque côté qui rapetissent vers les bords, et des points pour naviguer.
  */
 export default function Departments() {
-  const departements = useApi('departements', api.departements, departementsLocaux);
-  const section = useRef(null);
-  const track = useRef(null);
-  const reduce = useReducedMotion();
-  const [shift, setShift] = useState(0);
-  const [wide, setWide] = useState(true);
-  const pinned = !reduce && wide && shift > 0;
-  const p = useScrollProgress(section, pinned);
-
-  useEffect(() => {
-    const measure = () => {
-      setWide(window.innerWidth >= 900);
-      const t = track.current;
-      if (t) setShift(Math.max(0, t.scrollWidth - t.parentElement.clientWidth));
-    };
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [departements]); // remesurer quand la liste arrive de l'API
-
-  const head = (
-    <div className="mx-auto flex w-full max-w-[1120px] flex-wrap items-end justify-between gap-x-12 gap-y-5 px-6">
-      <h2 id="t-dep" className="flex flex-wrap items-baseline gap-4">
-        <span className="font-cond text-[96px] font-extrabold leading-[.8] text-feuille">{departements.length}</span>
-        <span className="font-display text-[clamp(24px,2.6vw,34px)] font-bold leading-none tracking-[-0.035em]">départements</span>
-      </h2>
-      <div className="flex max-w-[30em] flex-col items-start gap-4">
-        <p className="text-[14px] leading-relaxed text-ecorce">Une organisation structurée autour de départements et de responsables identifiés, pour porter chaque mission de l'OIJD avec rigueur et engagement.</p>
-        <Link to="/organisation/departements" className="group inline-flex items-center gap-2 rounded-[10px] bg-foret px-4 py-2.5 text-[13px] font-bold text-white">
-          Voir tous les départements <ArrowRight className="transition-transform group-hover:translate-x-1" />
-        </Link>
-      </div>
-    </div>
-  );
-
-  const cards = (
-    <div ref={track} className="flex w-max gap-4 px-6 [padding-inline:max(24px,calc((100vw-1120px)/2+24px))]" style={pinned ? { transform: `translateX(${-p * shift}px)` } : undefined}>
-      {departements.filter((d) => d.texte).slice(0, 4).map((d, i) => {
-        const actif = i === 0; // une seule carte en aplat orange, les autres cernées
-        return (
-          <Link to={`/organisation/departements/${d.slug}`} key={d.nom} className={`group flex h-[280px] w-[340px] shrink-0 snap-start flex-col gap-3 rounded-[22px] border p-6 transition-colors duration-300 ${actif ? 'border-flamme-texte bg-flamme-texte text-white' : 'border-foret bg-white hover:border-flamme-texte hover:bg-flamme-texte hover:text-white'}`}>
-            <span aria-hidden="true" className={`grid h-9 w-9 place-items-center rounded-full transition-colors ${actif ? 'bg-white text-flamme-texte' : 'bg-flamme-texte text-white group-hover:bg-white group-hover:text-flamme-texte'}`}><ArrowRight /></span>
-            <h3 className="mb-auto mt-2 font-display text-[22px] font-bold leading-tight tracking-tight">{d.nom}</h3>
-            <p className={`text-[14px] leading-normal ${actif ? 'text-white' : 'text-ecorce group-hover:text-white'}`}>{d.texte}</p>
-          </Link>
-        );
-      })}
-      <Link to="/organisation/departements" className="group flex h-[280px] w-[280px] shrink-0 snap-start flex-col justify-between rounded-[22px] bg-foret p-6 text-white">
-        <span className="font-cond text-[64px] font-extrabold leading-none text-flamme">+{departements.length - Math.min(4, departements.filter((d) => d.texte).length)}</span>
-        <span className="flex items-center justify-between font-display text-[18px] font-bold">Voir tous les départements <ArrowRight className="transition-transform group-hover:translate-x-1" /></span>
-      </Link>
-    </div>
-  );
+  const tous = useApi('departements', api.departements, departementsLocaux);
+  const liste = tous.filter((d) => d.texte);
+  const [actif, setActif] = useState(0);
+  const [bio, setBio] = useState(false);
+  const n = liste.length;
+  if (!n) return null;
+  const i = Math.min(actif, n - 1);
+  const d = liste[i];
+  const at = (k) => liste[((k % n) + n) % n];
+  const choisir = (k) => { setActif(((k % n) + n) % n); setBio(false); };
 
   return (
-    <section ref={section} id="departements" aria-labelledby="t-dep" className="relative bg-papier text-foret" style={pinned ? { height: `calc(100vh + ${shift}px)` } : undefined}>
-      <div className={pinned ? 'sticky top-0 flex h-screen flex-col justify-center gap-12 overflow-hidden' : 'flex flex-col gap-10 py-20'}>
-        {head}
-        <div className={pinned ? '' : 'snap-x snap-mandatory overflow-x-auto pb-4'}>{cards}</div>
+    <section
+      id="departements"
+      aria-labelledby="t-dep"
+      className="overflow-hidden bg-[linear-gradient(180deg,#C25400_0%,#E9873F_38%,#F8D2B2_72%,#FFF7F0_100%)] pb-16 pt-24"
+    >
+      <div className="mx-auto mb-12 flex max-w-[1120px] flex-col items-center gap-3 px-6 text-center">
+        <h2 id="t-dep" className="max-w-[14em] font-display text-[clamp(30px,3.6vw,48px)] font-bold leading-[1.08] tracking-[-0.03em] text-white">
+          Nos départements. Leurs responsables.
+        </h2>
+      </div>
+
+      <div className="mx-auto flex max-w-[1240px] items-center justify-center gap-4 px-4">
+        {/* Vignettes de gauche : départements précédents */}
+        {n > 2 && <div className="hidden lg:block"><Vignette d={at(i - 2)} loin onClick={() => choisir(i - 2)} /></div>}
+        {n > 1 && <div className="hidden md:block"><Vignette d={at(i - 1)} onClick={() => choisir(i - 1)} /></div>}
+
+        {/* Carte centrale, cadre blanc */}
+        <article key={d.slug} aria-live="polite" className="dep-entree w-full max-w-[780px] rounded-[28px] bg-white p-3 shadow-[0_40px_80px_-40px_rgba(28,25,22,.55)]">
+          <div className="flex flex-col-reverse gap-3 md:flex-row">
+            <div className="flex min-w-0 flex-1 flex-col gap-5 p-5 md:p-6">
+              {bio ? (
+                <>
+                  <h3 className="m-0 font-display text-[clamp(22px,2.2vw,28px)] font-semibold leading-[1.15] tracking-[-0.02em] text-foret">{d.responsable}</h3>
+                  <div className="flex flex-col gap-3 text-[14.5px] leading-relaxed text-ecorce">
+                    {d.responsableBio
+                      ? d.responsableBio.split(/\n{2,}/).map((para, k) => <p key={k} className="m-0">{para}</p>)
+                      : <p className="m-0">Sa biographie sera bientôt publiée.</p>}
+                  </div>
+                  {d.responsableLinkedin && (
+                    <a href={d.responsableLinkedin} target="_blank" rel="noreferrer" className="text-[13px] font-semibold text-flamme-texte underline underline-offset-4">Voir son profil LinkedIn</a>
+                  )}
+                </>
+              ) : (
+                <>
+                  <h3 className="m-0 font-display text-[clamp(22px,2.2vw,28px)] font-semibold leading-[1.15] tracking-[-0.02em] text-foret">{d.nom}</h3>
+                  <p className="m-0 font-serif text-[clamp(19px,1.9vw,24px)] leading-[1.3] text-foret">“{d.texte}”</p>
+                </>
+              )}
+              <div className="mt-auto flex flex-col items-start gap-1.5">
+                {d.responsable && <span className="rounded-[6px] bg-[#F4EFEA] px-2 py-1 text-[11.5px] font-medium text-ecorce">{d.responsable}</span>}
+                {d.responsableFonction && <span className="rounded-[6px] bg-[#F4EFEA] px-2 py-1 text-[11.5px] font-medium text-ecorce">{d.responsableFonction}</span>}
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                  {d.responsable && (
+                    <button type="button" onClick={() => setBio((v) => !v)} aria-expanded={bio} className="text-[13px] font-semibold text-flamme-texte underline decoration-[#F3C9A6] underline-offset-4 hover:decoration-flamme-texte">
+                      {bio ? 'Revenir au département' : 'En savoir plus sur le directeur'}
+                    </button>
+                  )}
+                  <Link to={`/organisation/departements/${d.slug}`} className="group inline-flex items-center gap-1.5 text-[13px] font-semibold text-foret">
+                    Voir le département <ArrowRight className="transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            <div className="relative h-[300px] overflow-hidden rounded-[20px] md:h-[400px] md:w-[52%] md:shrink-0">
+              <Photo d={d} alt={d.responsable ? `${d.responsable}, ${d.responsableFonction ?? ''}` : ''} taille="text-[56px]" />
+              {d.responsable && (
+                <span className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-0.5 bg-[linear-gradient(0deg,rgba(18,14,10,.7)_0%,rgba(18,14,10,0)_100%)] px-4 pb-4 pt-14 text-center text-white">
+                  <span className="font-script text-[30px] leading-none">{d.responsable}</span>
+                  <span className="text-[11.5px] text-white/85">{d.nom}</span>
+                </span>
+              )}
+            </div>
+          </div>
+        </article>
+
+        {/* Vignettes de droite : départements suivants */}
+        {n > 1 && <div className="hidden md:block"><Vignette d={at(i + 1)} onClick={() => choisir(i + 1)} /></div>}
+        {n > 2 && <div className="hidden lg:block"><Vignette d={at(i + 2)} loin onClick={() => choisir(i + 2)} /></div>}
+      </div>
+
+      {/* Points de navigation */}
+      <div className="mt-8 flex items-center justify-center gap-1.5" role="group" aria-label="Choisir un département">
+        {liste.map((x, k) => (
+          <button
+            key={x.slug}
+            type="button"
+            onClick={() => choisir(k)}
+            aria-label={x.nom}
+            aria-current={k === i ? 'true' : undefined}
+            className="flex h-6 items-center"
+          >
+            <span className={`block h-[5px] rounded-full transition-all duration-500 ${k === i ? 'w-10 bg-flamme-texte' : 'w-[5px] bg-flamme-texte/30 hover:bg-flamme-texte/60'}`} />
+          </button>
+        ))}
+      </div>
+      <div className="mt-6 flex justify-center">
+        <Link to="/organisation/departements" className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-trait bg-white px-5 py-2.5 text-[14px] font-bold text-foret transition-colors hover:border-flamme-texte hover:bg-flamme-texte hover:text-white">
+          Voir les {tous.length} départements <ArrowRight className="transition-transform group-hover:translate-x-1" />
+        </Link>
       </div>
     </section>
   );

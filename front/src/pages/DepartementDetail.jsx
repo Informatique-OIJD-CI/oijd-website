@@ -16,10 +16,18 @@ export default function DepartementDetail() {
         {d && (
           <>
             {d.responsable && (
-              <section className="rounded-[18px] bg-white p-6">
-                <h2 className="text-[13px] font-bold text-flamme-texte">Responsable</h2>
-                <p className="mt-2 font-display text-[20px] font-bold">{d.responsable}</p>
-                {d.responsableFonction && <p className="text-[14px] text-ecorce">{d.responsableFonction}</p>}
+              <section className="flex flex-col gap-5 rounded-[28px] bg-white p-3 shadow-[0_30px_60px_-40px_rgba(28,25,22,.5)] sm:flex-row">
+                <div className="h-[280px] shrink-0 overflow-hidden rounded-[20px] sm:h-auto sm:min-h-[300px] sm:w-[240px]">
+                  {d.responsablePhoto
+                    ? <img src={d.responsablePhoto} alt={`${d.responsable}, ${d.responsableFonction ?? ''}`} className="h-full w-full object-cover" />
+                    : <span aria-hidden="true" className="flex h-full w-full items-center justify-center bg-[#FFE9D6] font-display text-[48px] font-bold text-flamme-texte">{d.responsable.split(' ').map((m) => m[0]).slice(0, 2).join('')}</span>}
+                </div>
+                <div className="flex flex-col gap-3 p-4">
+                  <h2 className="m-0 font-display text-[24px] font-bold tracking-[-0.02em]">{d.responsable}</h2>
+                  {d.responsableFonction && <p className="m-0 text-[14px] font-semibold text-flamme-texte">{d.responsableFonction}</p>}
+                  {d.responsableBio && d.responsableBio.split(/\n{2,}/).map((p, k) => <p key={k} className="m-0 text-[15px] leading-relaxed text-ecorce">{p}</p>)}
+                  {d.responsableLinkedin && <a href={d.responsableLinkedin} target="_blank" rel="noreferrer" className="text-[14px] font-bold text-flamme-texte underline underline-offset-4">Voir son profil LinkedIn</a>}
+                </div>
               </section>
             )}
             {d.missions?.length > 0 && (
@@ -27,8 +35,8 @@ export default function DepartementDetail() {
                 <h2 className="font-display text-[22px] font-bold tracking-[-0.02em]">Missions principales</h2>
                 <ul className="m-0 flex list-none flex-col gap-2 p-0">
                   {d.missions.map((m) => (
-                    <li key={m} className="flex gap-3 rounded-[12px] bg-white px-4 py-3 text-[14px] text-ecorce">
-                      <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-flamme" />{m}
+                    <li key={m} className="flex gap-3 rounded-[16px] bg-white px-5 py-4 text-[15px] text-ecorce ring-1 ring-trait">
+                      <span aria-hidden="true" className="mt-2 size-2 shrink-0 rounded-full bg-flamme-texte" />{m}
                     </li>
                   ))}
                 </ul>

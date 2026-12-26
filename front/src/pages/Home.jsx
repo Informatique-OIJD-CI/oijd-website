@@ -1,5 +1,4 @@
 import Hero from '../sections/Hero.jsx';
-import Partners from '../sections/Partners.jsx';
 import Missions from '../sections/Missions.jsx';
 import President from '../sections/President.jsx';
 import ActionZone from '../sections/ActionZone.jsx';
@@ -12,7 +11,6 @@ export default function Home() {
   return (
     <main>
       <Hero />
-      <Partners />
       <Missions />
       <President />
       <ActionZone />

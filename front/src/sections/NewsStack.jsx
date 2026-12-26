@@ -8,11 +8,11 @@ import { ArrowRight } from '../components/Arrow.jsx';
 import useReducedMotion from '../hooks/useReducedMotion.js';
 
 const themes = {
-  clair: { carte: 'bg-white text-foret', meta: 'text-flamme-texte', texte: 'text-ecorce', photo: 'clair' },
-  papier: { carte: 'bg-papier text-foret', meta: 'text-flamme-texte', texte: 'text-ecorce', photo: 'clair' },
-  flamme: { carte: 'bg-flamme-profonde text-white', meta: 'text-white', texte: 'text-white', photo: 'sombre' },
-  foret: { carte: 'bg-sous-bois text-white', meta: 'text-white', texte: 'text-brume-claire', photo: 'sombre' },
-  feuille: { carte: 'bg-feuille text-white', meta: 'text-white', texte: 'text-white', photo: 'sombre' },
+  clair: { carte: 'bg-white text-foret ring-1 ring-trait', meta: 'text-flamme-texte', texte: 'text-ecorce', photo: 'clair' },
+  papier: { carte: 'bg-[#FFF6EE] text-foret ring-1 ring-[#F6DFC9]', meta: 'text-flamme-texte', texte: 'text-ecorce', photo: 'clair' },
+  flamme: { carte: 'bg-flamme-texte text-white', meta: 'text-white', texte: 'text-white', photo: 'sombre' },
+  foret: { carte: 'bg-nuit text-white', meta: 'text-[#FFB27A]', texte: 'text-white/80', photo: 'sombre' },
+  feuille: { carte: 'bg-feuille-texte text-white', meta: 'text-white', texte: 'text-white', photo: 'sombre' },
 };
 
 const HAUT = 110; // où les cartes se posent (px depuis le haut de l'écran)
@@ -55,14 +55,12 @@ export default function NewsStack() {
   }, [reduce, actualites.length]);
 
   return (
-    <section id="actualites" aria-labelledby="t-act" className="bg-papier text-foret">
-      <div className="mx-auto max-w-[1120px] px-6 pb-20 pt-20">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-5">
-          <div className="flex flex-col gap-3">
-            <h2 id="t-act" className="reveal font-display text-[clamp(26px,3vw,40px)] font-bold leading-[1.04] tracking-[-0.035em]">Dernières nouvelles</h2>
-            <p className="reveal text-[14px] text-ecorce">Les communiqués, événements et publications récents de l'OIJD.</p>
-          </div>
-          <Link to="/actualites" className="group inline-flex items-center gap-2 rounded-[10px] border-[1.5px] border-foret px-4 py-2.5 text-[13px] font-bold">
+    <section id="actualites" aria-labelledby="t-act" className="grille text-foret">
+      <div className="mx-auto max-w-[1120px] px-6 pb-24 pt-24">
+        <div className="mb-14 flex flex-col items-center gap-4 text-center">
+          <h2 id="t-act" className="font-display text-[clamp(26px,2.6vw,34px)] font-bold tracking-[-0.03em]">Actualités</h2>
+          <p className="m-0 max-w-[30em] text-[16px] leading-relaxed text-ecorce">Audiences, événements et vie de la section, tels que publiés sur notre page LinkedIn.</p>
+          <Link to="/actualites" className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-nuit px-5 py-2.5 text-[14px] font-bold text-white transition-colors hover:bg-black">
             Toutes les actualités <ArrowRight className="transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
