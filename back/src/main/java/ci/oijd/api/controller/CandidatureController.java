@@ -24,7 +24,8 @@ public class CandidatureController {
     }
 
     /**
-     * Formulaire multipart : champs texte (nom, prenoms, email, telephone, ville, departementId, motivation)
+     * Candidature à un recrutement ouvert. Formulaire multipart : appelId (obligatoire), champs texte
+     * (nom, prenoms, email, telephone, ville, departementId, motivation)
      * et trois fichiers cv, lettre, pieceIdentite (PDF, JPG ou PNG, 5 Mo maximum chacun).
      */
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

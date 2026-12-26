@@ -18,7 +18,10 @@ export default function AppelDetail() {
         {a && (
           <>
             {a.description.split(/\n{2,}/).map((p, i) => <p key={i} className="text-[15px] leading-relaxed text-ecorce">{p}</p>)}
-            {a.statut === 'OUVERT' && a.lien && (
+            {a.statut === 'OUVERT' && a.type === 'CANDIDATURE' && (
+              <Link to={`/candidature?appel=${a.id}`} className="self-start rounded-[10px] bg-flamme-texte px-5 py-3 text-[13px] font-bold text-white">Postuler en ligne</Link>
+            )}
+            {a.statut === 'OUVERT' && a.type !== 'CANDIDATURE' && a.lien && (
               <a href={a.lien} target="_blank" rel="noopener noreferrer" className="self-start rounded-[10px] bg-flamme-texte px-5 py-3 text-[13px] font-bold text-white">Participer</a>
             )}
           </>

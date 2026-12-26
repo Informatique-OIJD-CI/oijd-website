@@ -71,7 +71,7 @@ export default function AdminCandidatures({ token, surExpiration }) {
             <li key={c.id} className="px-5 py-4">
               <button type="button" onClick={() => ouvrir(c)} aria-expanded={ouverte === c.id} className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-left">
                 <span className="min-w-0 flex-1 font-semibold">{c.prenoms} {c.nom}</span>
-                <span className="text-[12.5px] text-mousse">{c.numero} · {dateFr(c.deposeeLe)}</span>
+                <span className="text-[12.5px] text-mousse">{c.recrutement ? `${c.recrutement} · ` : ''}{c.numero} · {dateFr(c.deposeeLe)}</span>
                 <span className="rounded-full bg-papier px-2.5 py-1 text-[12px] font-bold text-foret">{libelle[c.statut]}</span>
               </button>
               {ouverte === c.id && (

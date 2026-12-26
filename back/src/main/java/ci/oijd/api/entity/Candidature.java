@@ -35,6 +35,10 @@ public class Candidature {
     private String email;
     private String telephone;
     private String ville;
+    /** Recrutement (appel à candidatures) auquel répond cette candidature. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "appel_id")
+    private Appel appel;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "departement_id")
     private Departement departementSouhaite;

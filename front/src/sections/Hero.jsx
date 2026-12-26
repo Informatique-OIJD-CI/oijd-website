@@ -70,7 +70,7 @@ export default function Hero() {
             </div>
             <figure className="m-0 hidden flex-[0_1_270px] rounded-[16px] border border-white/20 bg-foret/55 px-5 py-4 backdrop-blur-[18px] md:block">
               <blockquote className="font-serif text-[17px] italic leading-snug">« Faire de la jeunesse un acteur de paix, de dialogue et de développement durable. »</blockquote>
-              <figcaption className="mt-2.5 text-[12px] text-[#DCE4D9]"><strong className="font-semibold text-white">Abdoul-Amid Gnelbin</strong>, Président de l'OIJD, section CIV</figcaption>
+              <figcaption className="mt-2.5 text-[12px] text-[#DCE4D9]"><strong className="font-semibold text-white">Abdoul-Amid Gnelbin</strong>, Président international de l'OIJD</figcaption>
             </figure>
           </div>
         </div>

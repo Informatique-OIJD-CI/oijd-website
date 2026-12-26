@@ -42,7 +42,7 @@ export const ressources = {
       { nom: 'description', label: 'Description', type: 'textarea', lignes: 8, requis: true },
       { nom: 'dateLimite', label: 'Date limite', type: 'date' },
       { nom: 'statut', label: 'Statut', type: 'select', requis: true, options: [['OUVERT', 'Ouvert'], ['FERME', 'Clôturé']] },
-      { nom: 'lien', label: 'Lien pour participer', aide: 'Formulaire externe, facultatif.' },
+      { nom: 'lien', label: 'Lien pour participer', aide: "Facultatif. Pour un appel à candidatures (recrutement), le formulaire du site est utilisé : laissez vide." },
     ],
     vide: { titre: '', type: 'CANDIDATURE', description: '', dateLimite: '', statut: 'OUVERT', lien: '' },
     versFormulaire: (x) => ({ titre: x.titre, type: x.type, description: x.description ?? '', dateLimite: x.dateLimite ?? '', statut: x.statut, lien: x.lien ?? '' }),

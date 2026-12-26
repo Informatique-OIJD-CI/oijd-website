@@ -6,7 +6,9 @@ import ci.oijd.api.dto.CandidatureDepotResponse;
 import ci.oijd.api.dto.CandidatureRequest;
 import ci.oijd.api.dto.CandidatureSuiviResponse;
 import ci.oijd.api.dto.ChangementStatutRequest;
+import ci.oijd.api.entity.Appel;
 import ci.oijd.api.entity.Candidature;
+import ci.oijd.api.repository.AppelRepository;
 import ci.oijd.api.exception.RequeteInvalideException;
 import ci.oijd.api.exception.RessourceIntrouvableException;
 import ci.oijd.api.repository.CandidatureRepository;
@@ -20,6 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.security.SecureRandom;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.Year;
 import java.util.EnumSet;
 import java.util.Locale;
@@ -31,13 +34,15 @@ public class CandidatureService {
     private static final SecureRandom HASARD = new SecureRandom();
 
     private final CandidatureRepository depot;
+    private final AppelRepository appels;
     private final DepartementRepository departements;
     private final StockageService stockage;
     private final CompteService compteService;
 
-    public CandidatureService(CandidatureRepository depot, DepartementRepository departements, StockageService stockage,
-                              CompteService compteService) {
+    public CandidatureService(CandidatureRepository depot, AppelRepository appels, DepartementRepository departements,
+                              StockageService stockage, CompteService compteService) {
         this.depot = depot;
+        this.appels = appels;
         this.departements = departements;
         this.stockage = stockage;
         this.compteService = compteService;
@@ -45,11 +50,20 @@ public class CandidatureService {
 
     @Transactional
     public CandidatureDepotResponse deposer(CandidatureRequest f, MultipartFile cv, MultipartFile lettre, MultipartFile piece) {
+        // On ne rejoint l'OIJD que lors d'un recrutement ouvert
+        Appel appel = appels.findById(f.appelId())
+                .orElseThrow(() -> new RequeteInvalideException("Ce recrutement n'existe pas."));
+        if (appel.getType() != Appel.Type.CANDIDATURE || appel.getStatut() != Appel.Statut.OUVERT
+                || (appel.getDateLimite() != null && appel.getDateLimite().isBefore(LocalDate.now()))) {
+            throw new RequeteInvalideException("Ce recrutement est clôturé. Consultez les recrutements ouverts.");
+        }
         String email = f.email().trim().toLowerCase(Locale.ROOT);
-        if (depot.existsByEmailIgnoreCaseAndStatutIn(email, EnumSet.of(Candidature.Statut.RECUE, Candidature.Statut.EN_ETUDE, Candidature.Statut.ACCEPTEE))) {
-            throw new RequeteInvalideException("Une candidature est déjà en cours pour cet e-mail. Suivez-la avec votre numéro de dossier.");
+        if (depot.existsByEmailIgnoreCaseAndAppel_IdAndStatutIn(email, appel.getId(),
+                EnumSet.of(Candidature.Statut.RECUE, Candidature.Statut.EN_ETUDE, Candidature.Statut.ACCEPTEE))) {
+            throw new RequeteInvalideException("Vous avez déjà postulé à ce recrutement. Suivez votre dossier avec votre numéro.");
         }
         Candidature c = new Candidature();
+        c.setAppel(appel);
         c.setNumero(nouveauNumero());
         c.setNom(f.nom().trim());
         c.setPrenoms(f.prenoms().trim());
@@ -80,8 +94,10 @@ public class CandidatureService {
     }
 
     @Transactional(readOnly = true)
-    public Page<CandidatureAdminDto> lister(Candidature.Statut statut, Pageable page) {
-        Page<Candidature> res = statut == null ? depot.findAll(page) : depot.findByStatut(statut, page);
+    public Page<CandidatureAdminDto> lister(Candidature.Statut statut, Long appelId, Pageable page) {
+        Page<Candidature> res = appelId == null
+                ? (statut == null ? depot.findAll(page) : depot.findByStatut(statut, page))
+                : (statut == null ? depot.findByAppel_Id(appelId, page) : depot.findByAppel_IdAndStatut(appelId, statut, page));
         return res.map(CandidatureAdminDto::from);
     }
 

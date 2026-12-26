@@ -64,7 +64,7 @@ Voir `.env.example`. Les valeurs par défaut suffisent en local ; en production,
 
 | Méthode | Route | Usage |
 |---|---|---|
-| GET | `/api/admin/candidatures?statut=` | liste paginée des candidatures |
+| GET | `/api/admin/candidatures?statut=&appel=` | liste paginée des candidatures, filtrable par statut et par recrutement |
 | PATCH | `/api/admin/candidatures/{id}/statut` | changer le statut ; `PAYEE` crée le compte membre et renvoie son lien d'activation |
 | GET | `/api/admin/candidatures/{id}/pieces/{cv\|lettre\|piece-identite}` | télécharger une pièce |
 | GET, POST, PUT `/{id}`, DELETE `/{id}` | `/api/admin/actualites` | actualités (y compris non publiées) |
@@ -82,7 +82,7 @@ Les images envoyées sont servies publiquement par `GET /api/medias/…`.
 
 ## Parcours d'adhésion
 
-1. Le candidat dépose son dossier (`POST /api/candidatures`) et reçoit un numéro.
+1. L'OIJD publie un recrutement (appel de type `CANDIDATURE`, ouvert). Le candidat y postule (`POST /api/candidatures`) et reçoit un numéro.
 2. L'administration fait passer le statut à `EN_ETUDE`, puis `ACCEPTEE` (ou `REFUSEE`).
 3. Une fois l'adhésion réglée, le statut passe à `PAYEE` : l'API crée un compte membre **inactif** et renvoie un lien `https://…/activation?jeton=…`, valable 7 jours, à transmettre au membre.
 4. Le membre ouvre le lien et choisit son mot de passe (`POST /api/auth/activation`) : son compte est actif et il peut se connecter.
@@ -93,10 +93,11 @@ Envoyer le jeton dans l'en-tête `Authorization: Bearer <jeton>`.
 
 Formulaire `multipart/form-data` :
 
-- champs : `nom`, `prenoms`, `email`, `telephone` (obligatoires), `ville`, `departementId`, `motivation` ;
+- champs : `appelId`, `nom`, `prenoms`, `email`, `telephone` (obligatoires), `ville`, `departementId`, `motivation` ;
+- `appelId` : le recrutement (appel de type `CANDIDATURE`, statut `OUVERT`, date limite non dépassée) auquel on postule. **On ne rejoint l'OIJD que lors d'un recrutement** : hors recrutement ouvert, la candidature est refusée ;
 - fichiers : `cv`, `lettre`, `pieceIdentite` (obligatoires, PDF, JPG ou PNG, 5 Mo maximum chacun ; le contenu réel du fichier est vérifié, pas seulement l'extension).
 
-La réponse contient le **numéro de dossier** (par exemple `OIJD-2026-K7P2QX`). Le suivi demande ce numéro **et** l'e-mail du dépôt, et ne renvoie que le statut. Une seule candidature en cours est acceptée par e-mail.
+La réponse contient le **numéro de dossier** (par exemple `OIJD-2026-K7P2QX`). Le suivi demande ce numéro **et** l'e-mail du dépôt, et ne renvoie que le statut. Une seule candidature en cours est acceptée par e-mail et par recrutement.
 
 Les pièces sont enregistrées hors du dossier public et ne sont téléchargeables que par un administrateur.
 

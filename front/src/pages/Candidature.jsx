@@ -1,23 +1,28 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
-import useCharger from '../hooks/useCharger.js';
-import { messageErreur } from '../hooks/useCharger.js';
-import { PageHeader, PageCorps, Champ, champClasse, Bouton, Erreur } from '../components/Page.jsx';
+import useCharger, { messageErreur } from '../hooks/useCharger.js';
+import { PageHeader, PageCorps, Champ, champClasse, Bouton, Erreur, Chargement, dateFr } from '../components/Page.jsx';
 
 const MAX = 5 * 1024 * 1024;
 const FORMATS = ['application/pdf', 'image/jpeg', 'image/png'];
-const vide = { nom: '', prenoms: '', email: '', telephone: '', ville: '', departementId: '', motivation: '' };
+const vide = { appelId: '', nom: '', prenoms: '', email: '', telephone: '', ville: '', departementId: '', motivation: '' };
 const pieces = [
   ['cv', 'CV'],
   ['lettre', 'Lettre de motivation'],
   ['pieceIdentite', "Pièce d'identité"],
 ];
 
-/** Dépôt de candidature (POST /api/candidatures, multipart). */
+/**
+ * Candidature à un recrutement ouvert (POST /api/candidatures, multipart).
+ * On ne rejoint l'OIJD que lors d'un recrutement : sans appel de type CANDIDATURE ouvert, pas de formulaire.
+ */
 export default function Candidature() {
+  const [params] = useSearchParams();
   const { donnees: departements } = useCharger(() => api.departements());
-  const [champs, setChamps] = useState(vide);
+  const ouverts = useCharger(() => api.appels('OUVERT'));
+  const recrutements = (ouverts.donnees ?? []).filter((a) => a.type === 'CANDIDATURE');
+  const [champs, setChamps] = useState({ ...vide, appelId: params.get('appel') ?? '' });
   const [fichiers, setFichiers] = useState({});
   const [erreurs, setErreurs] = useState({});
   const [erreur, setErreur] = useState(null);
@@ -38,6 +43,7 @@ export default function Candidature() {
     e.preventDefault();
     setErreur(null);
     const manquants = {};
+    if (!champs.appelId) manquants.appelId = 'Choisissez le recrutement auquel vous postulez.';
     pieces.forEach(([cle, label]) => { if (!fichiers[cle]) manquants[cle] = `${label} : fichier obligatoire.`; });
     if (Object.keys(manquants).length) { setErreurs((x) => ({ ...x, ...manquants })); return; }
     setEnvoi(true);
@@ -68,13 +74,45 @@ export default function Candidature() {
     );
   }
 
+  if (ouverts.chargement || ouverts.erreur || recrutements.length === 0) {
+    return (
+      <>
+        <PageHeader surtitre="Devenir membre" titre="Rejoindre l'OIJD"
+          intro="L'OIJD recrute par campagnes : on ne peut postuler que lorsqu'un recrutement est ouvert." />
+        <PageCorps etroit>
+          {ouverts.chargement && <Chargement texte="Recherche des recrutements ouverts…" />}
+          <Erreur message={messageErreur(ouverts.erreur)} onReessayer={ouverts.recharger} />
+          {!ouverts.chargement && !ouverts.erreur && (
+            <div className="flex flex-col items-start gap-4 rounded-[20px] bg-white p-6 sm:p-8">
+              <p className="font-display text-[20px] font-bold">Aucun recrutement n'est ouvert pour le moment.</p>
+              <p className="text-[14px] leading-relaxed text-ecorce">Les prochaines campagnes seront annoncées dans « Appels & opportunités » et sur la page LinkedIn de l'OIJD.</p>
+              <div className="flex flex-wrap gap-3">
+                <Link to="/appels" className="rounded-[10px] bg-foret px-5 py-3 text-[13px] font-bold text-white">Voir les appels</Link>
+                <a href="https://www.linkedin.com/company/organisation-internationale-de-la-jeunesse-diplomatique-section-c%C3%B4te-d%E2%80%99ivoire/" target="_blank" rel="noopener noreferrer" className="rounded-[10px] border-[1.5px] border-foret px-5 py-3 text-[13px] font-bold">Suivre l'OIJD sur LinkedIn</a>
+              </div>
+            </div>
+          )}
+        </PageCorps>
+      </>
+    );
+  }
+
+  const choisi = recrutements.find((r) => String(r.id) === String(champs.appelId));
+
   return (
     <>
-      <PageHeader surtitre="Devenir membre" titre="Déposer ma candidature"
+      <PageHeader surtitre="Devenir membre" titre="Postuler à un recrutement"
         intro="Remplissez le formulaire et joignez votre CV, votre lettre de motivation et votre pièce d'identité (PDF, JPG ou PNG, 5 Mo maximum chacun)." />
       <PageCorps etroit>
         <form onSubmit={envoyer} noValidate className="flex flex-col gap-6 rounded-[20px] bg-white p-6 sm:p-8">
           <Erreur message={erreur} />
+          <Champ label="Recrutement" nom="appelId" requis erreur={erreurs.appelId}
+            aide={choisi?.dateLimite ? `Candidatures jusqu'au ${dateFr(choisi.dateLimite)}.` : undefined}>
+            <select id="appelId" name="appelId" required value={champs.appelId} onChange={maj} className={champClasse}>
+              <option value="">Choisissez le recrutement</option>
+              {recrutements.map((r) => <option key={r.id} value={r.id}>{r.titre}</option>)}
+            </select>
+          </Champ>
           <div className="grid gap-5 sm:grid-cols-2">
             <Champ label="Nom" nom="nom" requis erreur={erreurs.nom}>
               <input id="nom" name="nom" required autoComplete="family-name" value={champs.nom} onChange={maj} className={champClasse} />

@@ -31,8 +31,9 @@ public class AdminCandidatureController {
 
     @GetMapping
     public Page<CandidatureAdminDto> lister(@RequestParam(required = false) Candidature.Statut statut,
+                                            @RequestParam(required = false) Long appel,
                                             @PageableDefault(size = 20, sort = "deposeeLe", direction = Sort.Direction.DESC) Pageable page) {
-        return candidatureService.lister(statut, page);
+        return candidatureService.lister(statut, appel, page);
     }
 
     @PatchMapping("/{id}/statut")

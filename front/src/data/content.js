@@ -14,7 +14,7 @@ export const navMenus = {
   organisation: {
     items: [
       { icon: 'info', titre: 'À propos', texte: 'Histoire, vision, missions et valeurs', to: '/organisation' },
-      { icon: 'reseau', titre: 'Gouvernance', texte: 'Président, vice-présidents et directeurs', to: '/organisation#bureau' },
+      { icon: 'reseau', titre: 'Gouvernance', texte: 'Présidents, vice-présidents et directeurs', to: '/organisation#bureau' },
       { icon: 'batiment', titre: 'Départements', texte: 'Les 14 départements et leurs responsables', to: '/organisation/departements' },
       { icon: 'globe', titre: "Zone d'action", texte: "Les pays où l'OIJD est présente", hash: 'zone' },
     ],
@@ -86,17 +86,18 @@ export const departements = [
 ];
 
 export const etapesAdhesion = [
-  { titre: 'Déposer sa candidature', texte: "CV, lettre de motivation et pièce d'identité." },
-  { titre: 'Étude du dossier', texte: 'Suivi en ligne grâce au numéro de dossier reçu par e-mail.' },
+  { titre: 'Postuler à un recrutement', texte: "L'OIJD recrute par campagnes. Pendant un recrutement ouvert, envoyez CV, lettre de motivation et pièce d'identité." },
+  { titre: 'Étude du dossier', texte: 'Suivi en ligne grâce au numéro de dossier affiché après le dépôt.' },
   { titre: "Régler l'adhésion", texte: '15 000 FCFA en espèces, mobile money, virement ou chèque.' },
-  { titre: 'Accéder à son espace', texte: 'Compte activé après le paiement, reçu envoyé par e-mail.' },
+  { titre: 'Accéder à son espace', texte: "Après le paiement, un lien d'activation vous permet de choisir votre mot de passe." },
 ];
 
 export const faq = [
-  { q: "Qui peut rejoindre l'OIJD ?", r: "Tout jeune intéressé par la diplomatie, la coopération internationale et l'engagement citoyen peut déposer une candidature en ligne." },
-  { q: 'Faut-il créer un compte pour candidater ?', r: "Non. Vous remplissez le formulaire et joignez vos pièces. Vous recevez ensuite par e-mail un numéro de dossier et un lien pour suivre son traitement." },
+  { q: "Qui peut rejoindre l'OIJD ?", r: "Tout jeune intéressé par la diplomatie, la coopération internationale et l'engagement citoyen. L'entrée se fait uniquement lors des recrutements : quand une campagne est ouverte, elle apparaît dans « Appels & opportunités » et vous postulez en ligne." },
+  { q: 'Et si aucun recrutement n’est ouvert ?', r: "Il faut attendre la prochaine campagne. Suivez l'OIJD sur LinkedIn et consultez régulièrement « Appels & opportunités »." },
+  { q: 'Faut-il créer un compte pour candidater ?', r: "Non. Vous remplissez le formulaire du recrutement et joignez vos pièces. Un numéro de dossier s'affiche alors : avec votre e-mail, il permet de suivre votre candidature." },
   { q: "Combien coûte l'adhésion ?", r: "Les frais d'adhésion sont de 15 000 FCFA, puis la cotisation est de 2 000 FCFA par mois. Vous pouvez régler plusieurs mois d'avance." },
   { q: 'Comment payer ?', r: "Auprès du Trésorier, en espèces, par mobile money (Wave, Orange Money, MTN MoMo, Moov Money), par virement ou par chèque. Chaque paiement donne lieu à un reçu." },
   { q: 'Quand mon espace membre est-il activé ?', r: "Dès que le paiement de l'adhésion est enregistré. Vous recevez alors un lien d'activation pour choisir votre mot de passe." },
-  { q: 'Puis-je changer de département ?', r: "Oui, depuis votre espace membre, avec une demande de mutation. La décision revient à l'administration." },
+  { q: 'Puis-je changer de département ?', r: "Adressez votre demande au bureau exécutif de l'OIJD : la décision lui revient." },
 ];
