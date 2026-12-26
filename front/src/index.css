@@ -146,6 +146,10 @@
 .dep-entree { animation: dep-entree .55s cubic-bezier(.2,.8,.2,1); }
 @keyframes dep-entree { from { opacity: 0; transform: translateX(28px); } }
 @media (prefers-reduced-motion: reduce) { .dep-entree { animation: none; } }
+/* Point actif du carrousel des départements : se remplit pendant les 10 s */
+.dep-progres { width: 0; animation: dep-progres 10s linear forwards; }
+@keyframes dep-progres { to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .dep-progres { animation: none; width: 100%; } }
 
 /* Étapes d'adhésion : la vague se trace, puis chaque étape apparaît à son tour */
 .vague { stroke-dasharray: 1; stroke-dashoffset: 1; }

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { departements as departementsLocaux } from '../data/content.js';
 import { api } from '../lib/api.js';
@@ -19,18 +19,16 @@ function Photo({ d, alt = '', taille = 'text-[15px]' }) {
   );
 }
 
+const DUREE = 10000; // 10 s par département
+
 /** Vignette d'un département voisin : photo dans un cadre blanc, plus petite en s'éloignant du centre. */
 function Vignette({ d, loin, onClick }) {
-  // Au survol, la vignette passe au premier plan après un court instant (évite les changements en passant la souris)
-  const timer = useRef();
   return (
     <button
       type="button"
       onClick={onClick}
-      onMouseEnter={() => { timer.current = setTimeout(onClick, 160); }}
-      onMouseLeave={() => clearTimeout(timer.current)}
       aria-label={`${d.nom}${d.responsable ? `, ${d.responsable}` : ''}`}
-      className={`shrink-0 overflow-hidden bg-white shadow-[0_18px_40px_-20px_rgba(28,25,22,.45)] transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${loin ? 'h-[150px] w-[66px] rounded-[16px] p-[5px]' : 'h-[250px] w-[112px] rounded-[20px] p-[6px]'}`}
+      className={`shrink-0 overflow-hidden bg-white shadow-[0_18px_40px_-20px_rgba(28,25,22,.45)] transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${loin ? 'h-[150px] w-[66px] rounded-[16px] p-[5px]' : 'h-[250px] w-[112px] rounded-[20px] p-[6px]'}`}
     >
       <span className={`block h-full w-full overflow-hidden ${loin ? 'rounded-[11px]' : 'rounded-[14px]'}`}><Photo d={d} /></span>
     </button>
@@ -47,7 +45,29 @@ export default function Departments() {
   const liste = tous.filter((d) => d.texte);
   const [actif, setActif] = useState(0);
   const [bio, setBio] = useState(false);
+  const [enPause, setEnPause] = useState(false); // pause choisie par le visiteur
+  const [focus, setFocus] = useState(false); // le clavier est dans le carrousel
+  const [visible, setVisible] = useState(false);
+  const section = useRef(null);
   const n = liste.length;
+  // Défilement automatique toutes les 10 s, seulement quand la section est à l'écran,
+  // hors pause, biographie fermée et sans focus clavier dedans. Un clic relance les 10 s.
+  const defile = n > 1 && visible && !enPause && !bio && !focus;
+
+  useEffect(() => {
+    const el = section.current;
+    if (!el) return undefined;
+    const obs = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.35 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [n]);
+
+  useEffect(() => {
+    if (!defile) return undefined;
+    const t = setTimeout(() => setActif((a) => (Math.min(a, n - 1) + 1) % n), DUREE);
+    return () => clearTimeout(t);
+  }, [defile, actif, n]);
+
   if (!n) return null;
   const i = Math.min(actif, n - 1);
   const d = liste[i];
@@ -56,6 +76,9 @@ export default function Departments() {
 
   return (
     <section
+      ref={section}
+      onFocus={(e) => e.target.matches(':focus-visible') && setFocus(true)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setFocus(false)}
       id="departements"
       aria-labelledby="t-dep"
       className="overflow-hidden bg-[linear-gradient(180deg,#C25400_0%,#E9873F_38%,#F8D2B2_72%,#FFF7F0_100%)] pb-16 pt-24"
@@ -72,7 +95,7 @@ export default function Departments() {
         {n > 1 && <div className="hidden md:block"><Vignette d={at(i - 1)} onClick={() => choisir(i - 1)} /></div>}
 
         {/* Carte centrale, cadre blanc */}
-        <article key={d.slug} aria-live="polite" className="dep-entree w-full max-w-[780px] rounded-[28px] bg-white p-3 shadow-[0_40px_80px_-40px_rgba(28,25,22,.55)]">
+        <article key={d.slug} aria-live={defile ? 'off' : 'polite'} className="dep-entree w-full max-w-[780px] rounded-[28px] bg-white p-3 shadow-[0_40px_80px_-40px_rgba(28,25,22,.55)]">
           <div className="flex flex-col-reverse gap-3 md:flex-row">
             <div className="flex min-w-0 flex-1 flex-col gap-5 p-5 md:p-6">
               {bio ? (
@@ -126,20 +149,42 @@ export default function Departments() {
         {n > 2 && <div className="hidden lg:block"><Vignette d={at(i + 2)} loin onClick={() => choisir(i + 2)} /></div>}
       </div>
 
-      {/* Points de navigation */}
-      <div className="mt-8 flex items-center justify-center gap-1.5" role="group" aria-label="Choisir un département">
-        {liste.map((x, k) => (
+      {/* Points de navigation : le point actif se remplit pendant les 10 s, bouton pause à côté */}
+      <div className="mt-8 flex items-center justify-center gap-3">
+        <div className="flex items-center gap-1.5" role="group" aria-label="Choisir un département">
+          {liste.map((x, k) => (
+            <button
+              key={x.slug}
+              type="button"
+              onClick={() => choisir(k)}
+              aria-label={x.nom}
+              aria-current={k === i ? 'true' : undefined}
+              className="flex h-6 items-center"
+            >
+              {k === i ? (
+                <span className="block h-[5px] w-10 overflow-hidden rounded-full bg-flamme-texte/30">
+                  <span key={`${i}-${actif}`} className="dep-progres block h-full rounded-full bg-flamme-texte" style={{ animationPlayState: defile ? 'running' : 'paused' }} />
+                </span>
+              ) : (
+                <span className="block h-[5px] w-[5px] rounded-full bg-flamme-texte/30 transition-colors hover:bg-flamme-texte/60" />
+              )}
+            </button>
+          ))}
+        </div>
+        {n > 1 && (
           <button
-            key={x.slug}
             type="button"
-            onClick={() => choisir(k)}
-            aria-label={x.nom}
-            aria-current={k === i ? 'true' : undefined}
-            className="flex h-6 items-center"
+            onClick={() => setEnPause((v) => !v)}
+            aria-label={enPause ? 'Reprendre le défilement' : 'Mettre le défilement en pause'}
+            className="grid h-8 w-8 place-items-center rounded-full bg-white text-flamme-texte shadow-[0_6px_16px_-8px_rgba(28,25,22,.4)] transition-colors hover:bg-flamme-texte hover:text-white"
           >
-            <span className={`block h-[5px] rounded-full transition-all duration-500 ${k === i ? 'w-10 bg-flamme-texte' : 'w-[5px] bg-flamme-texte/30 hover:bg-flamme-texte/60'}`} />
+            {enPause ? (
+              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor" /></svg>
+            ) : (
+              <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5h2.5v9H2.5zM7 1.5h2.5v9H7z" fill="currentColor" /></svg>
+            )}
           </button>
-        ))}
+        )}
       </div>
       <div className="mt-6 flex justify-center">
         <Link to="/organisation/departements" className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-trait bg-white px-5 py-2.5 text-[14px] font-bold text-foret transition-colors hover:border-flamme-texte hover:bg-flamme-texte hover:text-white">
