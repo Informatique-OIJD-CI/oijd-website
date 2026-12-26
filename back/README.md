@@ -30,6 +30,7 @@ Voir `.env.example`. Les valeurs par défaut suffisent en local ; en production,
 | `CORS_ORIGINES` | adresse(s) du front, séparées par des virgules |
 | `ADMIN_EMAIL`, `ADMIN_MOT_DE_PASSE` | premier compte administrateur, créé au démarrage s'il n'existe pas (mot de passe : 12 caractères minimum) |
 | `STOCKAGE_MEDIAS`, `STOCKAGE_PIECES` | où ranger les images et les pièces des candidatures : `local`, `supabase`, `cloudflare` ou `cloudinary` (images seulement) (voir « Stockage des fichiers ») |
+| `DB_POOL_MAX` | connexions ouvertes au plus vers la base (5 par défaut ; le pooler Supabase en accepte 15 en tout) |
 | `STOCKAGE_DOSSIER` | dossier du stockage `local` (`./uploads` par défaut) |
 | `FRONT_URL` | adresse du site, pour les liens d'activation (`https://oijd-website.vercel.app` par défaut) |
 

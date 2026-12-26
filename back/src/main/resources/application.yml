@@ -9,6 +9,14 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/oijd}
     username: ${DB_USER:oijd}
     password: ${DB_PASSWORD:oijd}
+    # Le pooler Supabase (mode session) accepte 15 connexions en tout. Pendant un déploiement Render,
+    # l'ancienne et la nouvelle instance tournent ensemble : on reste petit et on rend vite les connexions.
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:5}
+      minimum-idle: 1
+      idle-timeout: 60000
+      max-lifetime: 600000
+      connection-timeout: 20000
   jpa:
     open-in-view: false
     hibernate:
