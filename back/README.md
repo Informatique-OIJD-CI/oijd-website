@@ -4,11 +4,11 @@ API REST de la plateforme OIJD (section Côte d'Ivoire) : **Java 21, Spring Boot
 
 ## Lancer en local
 
-1. **Base PostgreSQL**, avec Docker :
+1. **Base de données** : Supabase (valeurs de `.env.example`), ou PostgreSQL en local avec Docker, depuis la racine du projet :
    ```bash
-   docker compose up -d
+   docker compose --profile local up -d db
    ```
-   Sans Docker : crée une base `oijd` avec un utilisateur `oijd` / mot de passe `oijd` (ou change les variables `DB_*`).
+   puis, dans `back/.env` : `DB_URL=jdbc:postgresql://localhost:5433/oijd`, utilisateur et mot de passe `oijd`.
 2. **API** : ouvre le dossier `back/` dans IntelliJ et lance `OijdApiApplication`, ou en ligne de commande :
    ```bash
    mvn spring-boot:run

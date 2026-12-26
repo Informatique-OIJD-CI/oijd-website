@@ -67,7 +67,7 @@ Ordre des sections (`src/pages/Home.jsx`) :
 - `src/data/content.js` : tous les contenus en attendant l'API (liens, menus, partenaires, missions, chiffres, actualités, départements, étapes, FAQ).
 - `src/lib/api.js` : client vers le backend Java.
 - `src/hooks/` : `useScrollProgress` (avancement d'une section au défilement), `useCountUp` (compteurs), `useReducedMotion`.
-- `public/images/` : logo, photo d'accueil, photo du Président, `actualites/` (photos des actualités et des missions), `partenaires/` (logos).
+- `public/images/` : emblème, photo d'accueil, photo du Président, `actualites/` (photos des actualités et des missions), `partenaires/` (logos).
 - `public/favicon-*.png` : favicon tiré du logo (flamme et globe).
 
 Toutes les animations respectent le réglage « réduire les animations » du système.

@@ -40,7 +40,7 @@ Le site s'ouvre sur http://localhost:5173.
 
 ```bash
 cd back
-docker compose up -d      # base PostgreSQL
+docker compose --profile local up -d db   # base PostgreSQL locale (facultatif, sinon Supabase)
 mvn spring-boot:run       # API sur http://localhost:8080
 ```
 

@@ -25,10 +25,10 @@ import java.util.List;
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain filtres(HttpSecurity http, JwtFilter jwtFilter) throws Exception {
+    SecurityFilterChain filtres(HttpSecurity http, JwtFilter jwtFilter, CorsConfigurationSource corsConfigurationSource) throws Exception {
         return http
                 .csrf(c -> c.disable()) // API sans session ni cookie : le jeton JWT protège les requêtes
-                .cors(c -> {})
+                .cors(c -> c.configurationSource(corsConfigurationSource)) // règles CORS ci-dessous, branchées explicitement
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         // Contenus publics du site
@@ -51,11 +51,11 @@ public class SecurityConfig {
     }
 
     @Bean
-    CorsConfigurationSource cors(AppProperties props) {
+    CorsConfigurationSource corsConfigurationSource(AppProperties props) {
         CorsConfiguration c = new CorsConfiguration();
         // Origines de CORS_ORIGINES, plus toujours l'adresse du site (FRONT_URL) et ses aperçus Vercel :
         // le site en production reste autorisé même si CORS_ORIGINES est incomplet.
-        List<String> origines = new ArrayList<>(props.cors().origines());
+        List<String> origines = new ArrayList<>(props.cors().origines().stream().map(String::trim).filter(o -> !o.isEmpty()).toList());
         String site = props.frontUrl().replaceAll("/+$", "");
         origines.add(site);
         if (site.endsWith(".vercel.app")) {

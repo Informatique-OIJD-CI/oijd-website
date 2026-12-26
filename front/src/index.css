@@ -36,32 +36,15 @@
   letter-spacing: -0.05em;
 }
 
-/* Entrées : masque qui monte, puis passage du flou au net */
-@keyframes rise { from { transform: translateY(105%); } }
+/* Apparition au défilement : passage du flou au net (navigateurs récents) */
 @keyframes sharpen { from { opacity: 0; filter: blur(12px); transform: translateY(22px); } }
-@keyframes marquee { to { transform: translateX(-50%); } }
-@keyframes ghost { from { opacity: 0; transform: translateY(12%); } }
-.line-mask { display: block; overflow: hidden; padding-bottom: .06em; }
-.line-mask > span { display: block; animation: rise 1s cubic-bezier(.2,.8,.2,1) backwards; }
-.line-mask:nth-child(2) > span { animation-delay: .12s; }
-.fade-in { animation: sharpen 1s cubic-bezier(.2,.8,.2,1) .3s backwards; }
-.fade-in-2 { animation-delay: .5s; }
-.fade-in-3 { animation-delay: .7s; }
-.ghost-word { animation: ghost 1.8s cubic-bezier(.2,.8,.2,1) backwards; color: rgba(255,255,255,.16); }
-.marquee { display: flex; gap: 40px; width: max-content; animation: marquee 46s linear infinite; }
-
-/* Apparitions et parallaxe pilotées par le défilement (navigateurs récents) */
 @supports (animation-timeline: view()) {
   .reveal { animation: sharpen linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
-  .hero-bg { animation: parallax linear both; animation-timeline: scroll(root); animation-range: 0 900px; }
-  .stack-card { animation: recule linear both; animation-timeline: view(); animation-range: exit-crossing 0% exit-crossing 100%; }
 }
-@keyframes parallax { to { transform: translateY(14%) scale(1.08); } }
-@keyframes recule { to { transform: scale(.9); filter: brightness(.82); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .line-mask > span, .fade-in, .ghost-word, .marquee, .reveal, .hero-bg, .stack-card { animation: none !important; }
+  .reveal { animation: none !important; }
   * { transition-duration: 0s !important; }
 }
 
